@@ -1,43 +1,101 @@
 # Atmos — Weather, beautifully alive
 
-A single-file weather website (`index.html`, no build step) with a living sky:
-the background, sun/moon and weather effects change with the real conditions
-at the location you are viewing.
+A single-file weather website where the whole sky is alive: the background,
+sun, moon and weather effects change with the real conditions at the place
+you are viewing — clear day, golden dusk, starry night, rain, snow, fog or
+thunderstorm.
+
+**Live demo:** https://atmos-in-weather.vercel.app/
+
+Current conditions, a 24-hour chart, a 7-day outlook, UV / wind / pressure /
+humidity / visibility gauges, air quality, a sunrise–sunset sun path and a
+phase-accurate moon — free, no API key, no sign-up.
+
+## How it looks
+
+| Scene | Screenshot | Live conditions shown |
+|---|---|---|
+| ☀️ Sunny day | <img src="screenshots/sunny-day-los-angeles.png" width="420" alt="Sunny day in Los Angeles"> | Clear sky, 17°C — Los Angeles, USA |
+| 🌙 Clear night + moon | <img src="screenshots/clear-night-mumbai.png" width="420" alt="Clear night in Mumbai with moon"> | Clear sky, 22°C, waning gibbous moon — Mumbai, India |
+| 🌧️ Rain | <img src="screenshots/rain-rovaniemi.png" width="420" alt="Rain in Rovaniemi"> | Light rain, 3°C, rain streaks — Rovaniemi, Finland |
+| ❄️ Snow | <img src="screenshots/snow-juneau.png" width="420" alt="Snow in Juneau"> | Snow, −3°C, Arctic daylight 6h 27m — Juneau, Alaska |
+| 📱 Mobile | <img src="screenshots/mobile-390px.png" width="220" alt="Mobile view at 390px"> | Full layout stacked at 390px wide — Mumbai, India |
+
+## Features
+
+- **Living sky engine** — gradients, sun/moon orbs, drifting clouds, rain &
+  drizzle streaks, falling snow, fog banks, twinkling stars and thunderstorm
+  lightning, all driven by the live weather code and day/night at that location
+- **Auto-location** — browser geolocation first, IP-based approximation as a
+  fallback, or search any city on Earth (debounced autocomplete, keyboard
+  navigation, recent places, saved favourites)
+- **Current conditions** — temperature, feels-like, humidity + dew point,
+  wind compass with gusts, pressure, UV index, visibility, cloud cover,
+  precipitation, severe-weather alerts and a live local clock
+- **Hourly chart** — 24-hour temperature curve with precipitation bars;
+  hover/tap any point for exact values (adaptive on small screens)
+- **7-day outlook** — temperature-range bars, precipitation chance, and
+  expandable per-day details (sun times, UV max, rain total, wind max)
+- **Sun & moon** — sunrise–sunset arc tracking the sun's position, daylight
+  length, and a moon rendered with the true phase for today's date
+- **Air quality** — US AQI gauge with PM2.5 / PM10 / NO₂ / CO breakdown and
+  health guidance
+- **Smart insight** — plain-language summary (umbrella? sunscreen? ice?)
+  plus Go / Caution / Avoid verdicts for running, cycling, outdoors and
+  stargazing based on live conditions
+- °C/°F toggle, shareable links (`?lat&lon&name`), offline cache of last
+  data, auto-refresh every 15 minutes, reduced-motion support, fully
+  responsive down to small phones
+
+## Tech
+
+Single self-contained `index.html` (HTML + CSS + vanilla JS, no build step).
+Icons are inline SVG plus generated favicon/PWA assets
+(`favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, `icon-192.png`,
+`icon-512.png`, `site.webmanifest`).
+
+Data (all free, no key required):
+
+- [Open-Meteo forecast API](https://api.open-meteo.com) — current, hourly
+  and daily weather (`timezone=auto`)
+- [Open-Meteo geocoding API](https://geocoding-api.open-meteo.com) — city search
+- [Open-Meteo air-quality API](https://air-quality-api.open-meteo.com) — US AQI & pollutants
+- [BigDataCloud](https://www.bigdatacloud.net) reverse geocode (client API)
+  and [ipapi.co](https://ipapi.co) IP-location fallback
 
 ## Run locally
 
 ```powershell
-cd C:\Users\Akshay\Desktop\Weather
 python -m http.server 8765 --bind 127.0.0.1
 ```
 
-Then open <http://127.0.0.1:8765/> — `localhost` is required so the browser
-allows automatic geolocation (file:// and plain-http are blocked).
+Then open <http://127.0.0.1:8765/>. `localhost` matters: browsers only allow
+automatic geolocation on secure contexts (HTTPS or localhost), so opening
+the file directly or over plain HTTP loses auto-location (search still works).
 
-## Deploy on Vercel — yes
+## Project structure
 
-This is a static site, so Vercel needs zero configuration:
+```
+index.html            the entire app (markup, styles, logic)
+favicon.svg/.ico      browser-tab logo (sun mark)
+favicon-16/32.png     small favicons
+apple-touch-icon.png  iPhone/iPad home-screen icon (180×180)
+icon-192/512.png      Android & PWA install icons
+site.webmanifest      PWA manifest (name, theme color, icons)
+screenshots/          demo captures used in the table above
+LICENSE               usage terms (no commercial use)
+README.md             this file
+```
 
-1. Push this repo to GitHub (private is fine).
-2. In [vercel.com](https://vercel.com) → **Add New → Project** → import the repo.
-3. Leave defaults: **Framework Preset = Other**, no build command, output = repo root.
-4. Deploy. You get a public `*.vercel.app` URL over HTTPS — which also makes
-   browser geolocation work for every visitor.
+## Data attribution
 
-Notes: no API key or environment variables are needed (Open-Meteo is keyless).
-If you later add a key-based API, store it in Vercel → Settings →
-Environment Variables, never in the repo.
+Weather and air-quality data by [Open-Meteo.com](https://open-meteo.com),
+licensed CC BY 4.0.
 
-## Features
+## License
 
-- Auto-location (geolocation → IP fallback → city search), recent/saved places
-- Current conditions, 24h chart, 7-day outlook, UV / wind / pressure / humidity /
-  visibility gauges, US AQI with PM2.5/PM10/NO₂/CO, sunrise–sunset sun path,
-  phase-accurate moon, smart insight + outdoor verdicts, °C/°F toggle
-- Dynamic skies: clear day/dusk/night, clouds, rain, drizzle, snow, fog,
-  thunderstorm lightning, stars
-
-## Data
-
-[Open-Meteo](https://open-meteo.com) (CC BY 4.0) — forecast, geocoding and
-air-quality APIs, free with no key.
+Copyright © 2026 Akshay Patil. **All rights reserved — no commercial use.**
+Personal, educational and private use is allowed; commercial use or
+redistribution for gain requires prior written permission.
+See [LICENSE](LICENSE) for full terms. Third-party data remains under its
+own licence (above).
