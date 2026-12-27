@@ -295,6 +295,7 @@ footer a{color:#fff;font-weight:600}
 .cmp-card svg{width:22px;height:22px}
 .cmp-card .here{font-size:10px;font-weight:800;letter-spacing:.08em;color:#0F172A;background:var(--accent);border-radius:999px;padding:2px 8px;margin-left:auto}
 #notifyBtn.on{color:var(--accent);border-color:rgba(255,210,107,.6)}
+#radarPlay.on{color:var(--accent);border-color:rgba(255,210,107,.6)}
 @media(max-width:680px){#radarMap{height:260px}}
 </style>
 </head>
@@ -429,8 +430,8 @@ footer a{color:#fff;font-weight:600}
         <div class="cardlabel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4.9 19.1a10 10 0 0 1 0-14.2M7.8 16.2a6 6 0 0 1 0-8.4M16.2 16.2a6 6 0 0 0 0-8.4M19.1 19.1a10 10 0 0 0 0-14.2"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></svg>Rain radar</div>
         <p class="inspector" id="radarTime" style="margin-top:8px">Live precipitation map · RainViewer</p>
       </div>
-      <button class="navbtn" id="radarPlay" aria-label="Play radar animation" aria-pressed="true">
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5Z"/></svg><span class="bt">Animate</span>
+      <button class="navbtn on" id="radarPlay" aria-label="Pause radar animation" aria-pressed="true">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg><span class="bt">Pause</span>
       </button>
     </div>
     <div id="radarMap" role="application" aria-label="Rain radar map centred on selected location"></div>

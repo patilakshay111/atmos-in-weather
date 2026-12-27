@@ -1139,7 +1139,39 @@ let radarMap = null,
   radarFrames = [],
   radarIdx = 0,
   radarPlaying = true,
+  radarStarted = false,
   radarKey = '';
+function radarStep() {
+  if (!radarMap || !radarFrames.length) return;
+  const f = radarFrames[radarIdx % radarFrames.length];
+  if (radarLayer) radarMap.removeLayer(radarLayer);
+  radarLayer = L.tileLayer(f.url, { opacity: 0.75, attribution: 'RainViewer' }).addTo(radarMap);
+  $('radarTime').textContent =
+    'Live precipitation · ' + new Date(f.time * 1000).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  radarIdx++;
+}
+async function loadRadarFrames() {
+  try {
+    const data = await fetchJSON('https://api.rainviewer.com/public/weather-maps.json');
+    radarFrames = [...(data.radar.past || []), ...(data.radar.nowcast || [])].map((f) => ({
+      time: f.time,
+      url: `https://tilecache.rainviewer.com${f.path}/256/{z}/{x}/{y}/4/1_1.png`
+    }));
+  } catch (e) {
+    radarFrames = [];
+  }
+  if (!radarFrames.length) {
+    $('radarTime').textContent = 'Radar unavailable right now';
+    return;
+  }
+  radarStep();
+  if (!radarStarted) {
+    radarStarted = true;
+    setInterval(() => {
+      if (radarPlaying) radarStep();
+    }, 800);
+  }
+}
 async function initRadar() {
   if (typeof L === 'undefined' || !loc) return;
   const key = loc.lat.toFixed(3) + ',' + loc.lon.toFixed(3);
@@ -1159,33 +1191,9 @@ async function initRadar() {
     })
       .addTo(radarMap)
       .bindPopup(loc.name);
-    try {
-      const data = await fetchJSON('https://api.rainviewer.com/public/weather-maps.json');
-      radarFrames = [...(data.radar.past || []), ...(data.radar.nowcast || [])].map((f) => ({
-        time: f.time,
-        url: `https://tilecache.rainviewer.com${f.path}/256/{z}/{x}/{y}/4/1_1.png`
-      }));
-    } catch (e) {
-      radarFrames = [];
-    }
-    if (!radarFrames.length) {
-      $('radarTime').textContent = 'Radar unavailable right now';
-      radarKey = key;
-      return;
-    }
-    const step = () => {
-      const f = radarFrames[radarIdx % radarFrames.length];
-      if (radarLayer) radarMap.removeLayer(radarLayer);
-      radarLayer = L.tileLayer(f.url, { opacity: 0.75, attribution: 'RainViewer' }).addTo(radarMap);
-      $('radarTime').textContent =
-        'Live precipitation · ' +
-        new Date(f.time * 1000).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-      radarIdx++;
-    };
-    step();
-    setInterval(() => {
-      if (radarPlaying) step();
-    }, 800);
+    await loadRadarFrames();
+  } else if (!radarStarted) {
+    await loadRadarFrames();
   }
   if (key !== radarKey) {
     radarMap.setView([loc.lat, loc.lon], 7);
@@ -1193,10 +1201,20 @@ async function initRadar() {
     radarKey = key;
   }
 }
+function paintRadarBtn() {
+  const btn = $('radarPlay');
+  btn.setAttribute('aria-pressed', radarPlaying);
+  btn.classList.toggle('on', radarPlaying);
+  btn.innerHTML = radarPlaying
+    ? '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg><span class="bt">Pause</span>'
+    : '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5Z"/></svg><span class="bt">Animate</span>';
+}
 $('radarPlay').onclick = () => {
   radarPlaying = !radarPlaying;
-  $('radarPlay').setAttribute('aria-pressed', radarPlaying);
+  paintRadarBtn();
+  if (radarPlaying) radarStep();
 };
+paintRadarBtn();
 
 /* ---------- compare places ---------- */
 const cmpCache = new Map();
