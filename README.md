@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="https://github.com/patilakshay111/atmos-in-weather/actions/workflows/ci.yml"><img src="https://github.com/patilakshay111/atmos-in-weather/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="https://atmos-in-weather.vercel.app/"><img src="https://img.shields.io/badge/live-atmos--in--weather.vercel.app-blue" alt="Live demo"></a>
+  <a href="https://atmos-in-weather.vercel.app/"><img src="assets/badges/live-demo.svg" alt="Live demo"></a>
   <img src="https://img.shields.io/badge/license-all%20rights%20reserved-red" alt="License: All Rights Reserved">
 </p>
 
@@ -126,6 +126,7 @@ atmos-in-weather/
 ├── assets/
 │   ├── icons/              favicons, apple-touch-icon, PWA 192/512 icons
 │   ├── og/                 per-condition social preview cards
+│   ├── badges/             README badges (live demo)
 │   └── site.webmanifest    PWA manifest
 ├── scripts/                dev server + bundle budget check
 ├── tests/

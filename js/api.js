@@ -36,15 +36,18 @@ export async function fetchYesterdayMax(lat, lon) {
 }
 
 export function reverseName(lat, lon) {
+  // NOTE: api.bigdatacloud.net 307-redirects to api-bdc.io — both hosts must
+  // be in the CSP connect-src (see vercel.json) or the browser blocks it.
+  const coords = `${lat.toFixed(2)}°, ${lon.toFixed(2)}°`;
   return fetchJSON(
     `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`
   )
     .then((d) => ({
-      name: d.city || d.locality || 'Current location',
+      name: d.city || d.locality || d.principalSubdivision || d.countryName || coords,
       region: d.principalSubdivision || '',
       country: d.countryName || ''
     }))
-    .catch(() => ({ name: 'Current location', region: '', country: '' }));
+    .catch(() => ({ name: coords, region: '', country: '' }));
 }
 
 export function ipFallback() {
