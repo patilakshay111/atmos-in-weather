@@ -19,7 +19,6 @@ phase-accurate moon — free, no API key, no sign-up.
 | 🌙 Clear night + moon | <img src="screenshots/clear-night-mumbai.png" width="420" alt="Clear night in Mumbai with moon"> | Clear sky, 22°C, waning gibbous moon — Mumbai, India |
 | 🌧️ Rain | <img src="screenshots/rain-rovaniemi.png" width="420" alt="Rain in Rovaniemi"> | Light rain, 3°C, rain streaks — Rovaniemi, Finland |
 | ❄️ Snow | <img src="screenshots/snow-juneau.png" width="420" alt="Snow in Juneau"> | Snow, −3°C, Arctic daylight 6h 27m — Juneau, Alaska |
-| 📱 Mobile | <img src="screenshots/mobile-390px.png" width="220" alt="Mobile view at 390px"> | Full layout stacked at 390px wide — Mumbai, India |
 
 ## Features
 
