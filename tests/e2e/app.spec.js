@@ -8,7 +8,7 @@ async function mockApis(page, forecastFixture) {
   const json = (body) => ({ contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body });
   await page.route('**tile.openstreetmap.org/**', (r) => r.abort());
   await page.route('**tilecache.rainviewer.com/**', (r) => r.abort());
-  await page.route('**www.rainviewer.com/**', (r) => r.fulfill(json('{"radar":{"past":[],"nowcast":[]}}')));
+  await page.route('**api.rainviewer.com/**', (r) => r.fulfill(json('{"radar":{"past":[],"nowcast":[]}}')));
   await page.route('**air-quality-api.open-meteo.com/**', (r) => r.fulfill(json(AQ)));
   await page.route('**api.open-meteo.com/**', (r) => r.fulfill(json(forecastFixture)));
 }

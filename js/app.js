@@ -1149,9 +1149,18 @@ async function initRadar() {
       maxZoom: 10,
       attribution: '© OpenStreetMap contributors'
     }).addTo(radarMap);
-    radarMarker = L.marker([loc.lat, loc.lon]).addTo(radarMap).bindPopup(loc.name);
+    radarMarker = L.marker([loc.lat, loc.lon], {
+      icon: L.divIcon({
+        className: 'radar-pin-wrap',
+        html: '<span class="radar-pin"></span>',
+        iconSize: [20, 20],
+        iconAnchor: [10, 10]
+      })
+    })
+      .addTo(radarMap)
+      .bindPopup(loc.name);
     try {
-      const data = await fetchJSON('https://www.rainviewer.com/api/weather-maps.json');
+      const data = await fetchJSON('https://api.rainviewer.com/public/weather-maps.json');
       radarFrames = [...(data.radar.past || []), ...(data.radar.nowcast || [])].map((f) => ({
         time: f.time,
         url: `https://tilecache.rainviewer.com${f.path}/256/{z}/{x}/{y}/4/1_1.png`
