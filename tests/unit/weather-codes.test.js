@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CODE_LABEL, sceneFor } from '../js/weather-codes.js';
+import { CODE_LABEL, sceneFor } from '../../js/weather-codes.js';
 
 test('WMO labels cover the main codes', () => {
   assert.equal(CODE_LABEL[0], 'Clear sky');

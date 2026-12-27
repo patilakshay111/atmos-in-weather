@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { toTemp, cardinal, dewPoint, uvMeta, aqiMeta, fmtHour, civilTwilight } from '../js/utils.js';
+import { toTemp, cardinal, dewPoint, uvMeta, aqiMeta, fmtHour, civilTwilight } from '../../js/utils.js';
 
 test('toTemp converts C and F, meeting at -40', () => {
   assert.equal(toTemp(0, 'C'), 0);

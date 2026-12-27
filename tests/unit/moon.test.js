@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { moonPhaseData, moonName, moonSVG } from '../js/moon.js';
+import { moonPhaseData, moonName, moonSVG } from '../../js/moon.js';
 
 test('new moon has near-zero illumination', () => {
   // New moon near 2026-12-09 (age ~0 from the 2000-01-06 reference epoch).

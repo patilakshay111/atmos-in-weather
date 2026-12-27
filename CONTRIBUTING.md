@@ -32,7 +32,9 @@ Open the URL in a browser. Auto-location needs a secure context —
 | `js/icons.js`         | Inline SVG weather icons                                      |
 | `js/utils.js`         | Pure helpers (units, dew point, UV/AQI meta, twilight)        |
 | `sw.js`               | Service worker (offline shell + last-weather cache)           |
-| `tests/`              | Unit tests (Node runner) + Playwright e2e/visual tests        |
+| `tests/unit/`         | Unit tests (Node test runner, no deps)                        |
+| `tests/e2e/`          | Playwright scene/e2e tests (mocked API fixtures)              |
+| `tests/fixtures/`     | Recorded Open-Meteo responses for e2e mocks                   |
 | `assets/`             | Icons + PWA manifest                                          |
 | `docs/screenshots/`   | README demo captures                                          |
 

@@ -23,8 +23,8 @@ phase-accurate moon — free, no API key, no sign-up.
 
 ## How it looks
 
-| Scene                 | Screenshot                                                                                            | Live conditions shown                                |
-| --------------------- | ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| Scene                 | Screenshot                                                                                             | Live conditions shown                                |
+| --------------------- | ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------- |
 | ☀️ Sunny day          | <img src="docs/screenshots/sunny-day-los-angeles.webp" width="420" alt="Sunny day in Los Angeles">     | Clear sky, 17°C — Los Angeles, USA                   |
 | 🌙 Clear night + moon | <img src="docs/screenshots/clear-night-mumbai.webp" width="420" alt="Clear night in Mumbai with moon"> | Clear sky, 22°C, waning gibbous moon — Mumbai, India |
 | 🌧️ Rain               | <img src="docs/screenshots/rain-rovaniemi.webp" width="420" alt="Rain in Rovaniemi">                   | Light rain, 3°C, rain streaks — Rovaniemi, Finland   |
