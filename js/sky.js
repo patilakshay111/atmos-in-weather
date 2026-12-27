@@ -1,4 +1,5 @@
 import { moonSVG, moonPhaseData, moonName } from './moon.js';
+import { t } from './i18n.js';
 const $ = (id) => document.getElementById(id);
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -49,7 +50,7 @@ export function setScene(scene) {
     orb.innerHTML = moonSVG();
     const md = moonPhaseData();
     if ($('moonName')) {
-      $('moonName').textContent = 'Moon · ' + moonName(md.p);
+      $('moonName').textContent = t('Moon') + ' · ' + moonName(md.p);
       $('moonInfo').textContent = Math.round(md.illum * 100) + '% lit';
     }
   } else {

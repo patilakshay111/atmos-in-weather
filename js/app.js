@@ -3,7 +3,8 @@ import { icon } from './icons.js';
 import { CODE_LABEL, sceneFor } from './weather-codes.js';
 import { moonPhaseData, moonName } from './moon.js';
 import { setScene } from './sky.js';
-import { fetchJSON, fetchWeatherAll, fetchCurrent, reverseName, ipFallback } from './api.js';
+import { fetchJSON, fetchWeatherAll, fetchCurrent, fetchYesterdayMax, reverseName, ipFallback } from './api.js';
+import { t, applyI18n, setLang } from './i18n.js';
 const $ = (id) => document.getElementById(id);
 
 let unit = store.get('atmos-unit', 'C');
@@ -103,9 +104,13 @@ function render() {
     ) +
     chip(
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v12"/><circle cx="12" cy="12" r="9"/><path d="m16 8-3 4"/></svg>' +
-        Math.round(c.pressure_msl) +
-        ' hPa'
+        (windUnit === 'metric' ? Math.round(c.pressure_msl) + ' hPa' : (c.pressure_msl * 0.02953).toFixed(2) + ' inHg')
     );
+  const yestChip = document.createElement('span');
+  yestChip.className = 'chip';
+  yestChip.textContent = '… yesterday';
+  $('hlChips').appendChild(yestChip);
+  fillYesterday(yestChip);
   /* alert */
   const severe = [65, 82, 75, 95, 96, 99].includes(code);
   $('alertBox').classList.toggle('show', severe);
@@ -125,7 +130,7 @@ function render() {
   const mins = Math.round((ss - sr) / 60000);
   $('dayLen').textContent = Math.floor(mins / 60) + 'h ' + (mins % 60) + 'm';
   const mdNow = moonPhaseData();
-  $('moonName').textContent = 'Moon · ' + moonName(mdNow.p);
+  $('moonName').textContent = t('Moon') + ' · ' + moonName(mdNow.p);
   $('moonInfo').textContent = Math.round(mdNow.illum * 100) + '% lit';
   const nowL = localNow();
   const fracRaw = (nowL - sr) / (ss - sr);
@@ -150,6 +155,7 @@ function render() {
   initRadar();
   renderCompare();
   maybeNotify();
+  syncPushLoc();
   document.querySelectorAll('.reveal').forEach((el, i) => setTimeout(() => el.classList.add('in'), 40 * i));
 }
 function localNow() {
@@ -280,15 +286,12 @@ function renderHourly() {
   s += '<path d="' + smoothPath(pts) + '" fill="none" stroke="#FFD36B" stroke-width="3.5" stroke-linecap="round"/>';
   temps.forEach((t, i) => {
     const sel = i === 0;
-    s +=
-      '<g class="hpt" data-i="' +
-      i +
-      '" tabindex="0" role="button" aria-label="' +
-      fmtHour(H.time[start + i]) +
-      ' ' +
-      fT(t) +
-      tSuf() +
-      '" style="cursor:pointer">';
+    const visParts = [];
+    if (i % 3 === 0 || sel) visParts.push(fT(t));
+    if (i % 4 === 0) visParts.push(fmtHour(H.time[start + i]));
+    const ptLabel =
+      visParts.length === 0 ? ' aria-label="' + fmtHour(H.time[start + i]) + ' ' + fT(t) + tSuf() + '"' : '';
+    s += '<g class="hpt" data-i="' + i + '" tabindex="0" role="button"' + ptLabel + ' style="cursor:pointer">';
     s +=
       '<circle cx="' +
       X(i) +
@@ -330,8 +333,6 @@ function renderHourly() {
         (i === 0 ? ' sel' : '') +
         '" data-i="' +
         i +
-        '" aria-label="' +
-        fmtHour(H.time[start + i]) +
         '">' +
         '<div class="t">' +
         (i === 0 ? 'Now' : fmtHour(H.time[start + i])) +
@@ -429,9 +430,7 @@ function renderDaily() {
         '<div>' +
         '<button class="dayrow" data-i="' +
         i +
-        '" aria-expanded="false" aria-label="' +
-        name +
-        ' forecast, tap for details">' +
+        '" aria-expanded="false" aria-describedby="dailyHint">' +
         '<span class="dn">' +
         name +
         '<small>' +
@@ -543,7 +542,9 @@ function renderDetails() {
     (c.wind_gusts_10m > 50 ? 'Gusty — secure loose objects.' : 'Steady breeze.');
   $('needle').setAttribute('transform', 'rotate(' + c.wind_direction_10m + ' 38 38)');
   const p = Math.round(c.pressure_msl);
-  $('presVal').textContent = p + ' hPa';
+  $('presVal').textContent = windUnit === 'metric' ? p + ' hPa' : (c.pressure_msl * 0.02953).toFixed(2) + ' inHg';
+  $('windUnitBtn').textContent = windUnit === 'metric' ? 'km/h' : 'mph';
+  $('windUnitBtn').setAttribute('aria-label', $('windUnitBtn').textContent + ' — toggle wind and pressure units');
   const pf = Math.min(100, Math.max(0, ((p - 980) / (1050 - 980)) * 100));
   $('presFill').style.width = pf + '%';
   $('presDot').style.left = pf + '%';
@@ -587,7 +588,8 @@ function renderDetails() {
         : c.cloud_cover < 85
           ? 'Mostly cloudy.'
           : 'Fully overcast — a grey blanket overhead.';
-  $('precVal').textContent = c.precipitation.toFixed(1) + ' mm';
+  $('precVal').textContent =
+    windUnit === 'metric' ? c.precipitation.toFixed(1) + ' mm' : (c.precipitation / 25.4).toFixed(2) + ' in';
   const nextP = W.hourly.precipitation_probability?.[hourIndex() + 1];
   $('precSub').textContent = 'In the last 15 min.' + (nextP != null ? ' Next hour rain chance: ' + nextP + '%.' : '');
 }
@@ -1093,13 +1095,16 @@ $('shareBtn').onclick = async () => {
     loc.name + ': ' + fT(c.temperature_2m) + tSuf() + ', ' + (CODE_LABEL[c.weather_code] || '') + ' — via Atmos';
   const url =
     location.origin +
-    location.pathname +
-    '?lat=' +
-    loc.lat +
-    '&lon=' +
-    loc.lon +
-    '&name=' +
-    encodeURIComponent(loc.name);
+    '/s?' +
+    new URLSearchParams({
+      lat: loc.lat,
+      lon: loc.lon,
+      name: loc.name,
+      temp: fT(c.temperature_2m),
+      unit: tSuf(),
+      code: c.weather_code,
+      isDay: c.is_day
+    }).toString();
   if (navigator.share) {
     try {
       await navigator.share({ title: 'Atmos weather', text, url });
@@ -1119,6 +1124,28 @@ setInterval(
   },
   15 * 60 * 1000
 );
+
+/* ---------- yesterday comparison + wind unit toggle ---------- */
+const yestCache = new Map();
+async function fillYesterday(chipEl) {
+  const myLoc = loc;
+  const k = myLoc.lat.toFixed(3) + ',' + myLoc.lon.toFixed(3);
+  try {
+    if (!yestCache.has(k)) yestCache.set(k, fetchYesterdayMax(myLoc.lat, myLoc.lon));
+    const yMax = await yestCache.get(k);
+    if (!chipEl.isConnected || loc !== myLoc) return;
+    const diff = Math.round(W.daily.temperature_2m_max[0] - yMax);
+    chipEl.textContent =
+      diff > 0 ? diff + '° warmer than yesterday' : diff < 0 ? -diff + '° cooler than yesterday' : 'Same as yesterday';
+  } catch (e) {
+    chipEl.textContent = '— yesterday';
+  }
+}
+$('windUnitBtn').onclick = () => {
+  windUnit = windUnit === 'metric' ? 'imperial' : 'metric';
+  store.set('atmos-wind', windUnit);
+  if (W) render();
+};
 
 /* ---------- astronomy rows ---------- */
 function renderAstronomy() {
@@ -1147,7 +1174,9 @@ function radarStep() {
   if (radarLayer) radarMap.removeLayer(radarLayer);
   radarLayer = L.tileLayer(f.url, { opacity: 0.75, attribution: 'RainViewer' }).addTo(radarMap);
   $('radarTime').textContent =
-    'Live precipitation · ' + new Date(f.time * 1000).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    t('Live precipitation') +
+    ' · ' +
+    new Date(f.time * 1000).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
   radarIdx++;
 }
 async function loadRadarFrames() {
@@ -1161,7 +1190,7 @@ async function loadRadarFrames() {
     radarFrames = [];
   }
   if (!radarFrames.length) {
-    $('radarTime').textContent = 'Radar unavailable right now';
+    $('radarTime').textContent = t('Radar unavailable right now');
     return;
   }
   radarStep();
@@ -1172,8 +1201,51 @@ async function loadRadarFrames() {
     }, 800);
   }
 }
+/* Leaflet (~145 KB) loads lazily the first time the radar card approaches
+   the viewport — most visits never pay for it. */
+let leafletPromise = null,
+  radarObserverStarted = false;
+function loadLeaflet() {
+  if (typeof L !== 'undefined') return Promise.resolve();
+  if (leafletPromise) return leafletPromise;
+  leafletPromise = new Promise((resolve, reject) => {
+    const css = document.createElement('link');
+    css.rel = 'stylesheet';
+    css.href = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css';
+    document.head.appendChild(css);
+    const sc = document.createElement('script');
+    sc.src = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js';
+    sc.onload = resolve;
+    sc.onerror = reject;
+    document.head.appendChild(sc);
+  });
+  return leafletPromise;
+}
+async function mapPick(latlng) {
+  $('radarTime').textContent = t('Finding place') + '…';
+  const named = await reverseName(latlng.lat, latlng.lng);
+  goPlace({ name: named.name, region: named.region, country: named.country, lat: latlng.lat, lon: latlng.lng });
+}
 async function initRadar() {
-  if (typeof L === 'undefined' || !loc) return;
+  if (!loc) return;
+  if (typeof L === 'undefined') {
+    if (!radarObserverStarted) {
+      radarObserverStarted = true;
+      const io = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((en) => en.isIntersecting)) {
+            io.disconnect();
+            loadLeaflet()
+              .then(() => initRadar())
+              .catch(() => {});
+          }
+        },
+        { threshold: 0.12 }
+      );
+      io.observe($('radarCard'));
+    }
+    return;
+  }
   const key = loc.lat.toFixed(3) + ',' + loc.lon.toFixed(3);
   if (!radarMap) {
     radarMap = L.map('radarMap', { scrollWheelZoom: false, tap: true }).setView([loc.lat, loc.lon], 7);
@@ -1191,6 +1263,7 @@ async function initRadar() {
     })
       .addTo(radarMap)
       .bindPopup(loc.name);
+    radarMap.on('click', (e) => mapPick(e.latlng));
     await loadRadarFrames();
   } else if (!radarStarted) {
     await loadRadarFrames();
@@ -1206,8 +1279,12 @@ function paintRadarBtn() {
   btn.setAttribute('aria-pressed', radarPlaying);
   btn.classList.toggle('on', radarPlaying);
   btn.innerHTML = radarPlaying
-    ? '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg><span class="bt">Pause</span>'
-    : '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5Z"/></svg><span class="bt">Animate</span>';
+    ? '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg><span class="bt">' +
+      t('Pause') +
+      '</span>'
+    : '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5Z"/></svg><span class="bt">' +
+      t('Animate') +
+      '</span>';
 }
 $('radarPlay').onclick = () => {
   radarPlaying = !radarPlaying;
@@ -1317,25 +1394,80 @@ function maybeNotify() {
     });
   } catch (e) {}
 }
+function urlBase64ToUint8Array(base64String) {
+  const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+  const raw = atob(base64);
+  const output = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) output[i] = raw.charCodeAt(i);
+  return output;
+}
+async function subscribePush() {
+  try {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window)) return false;
+    const pkRes = await fetch('/api/push-public-key').catch(() => null);
+    if (!pkRes || !pkRes.ok) return false;
+    const { publicKey } = await pkRes.json();
+    if (!publicKey) return false;
+    const reg = await navigator.serviceWorker.ready;
+    const sub =
+      (await reg.pushManager.getSubscription()) ||
+      (await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(publicKey)
+      }));
+    const r = await fetch('/api/subscribe', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ subscription: sub, loc: { lat: loc.lat, lon: loc.lon, name: loc.name } })
+    });
+    if (r.ok) {
+      store.set('atmos-push-sub', '1');
+      return true;
+    }
+    return false;
+  } catch (e) {
+    return false;
+  }
+}
+async function syncPushLoc() {
+  if (store.get('atmos-push-sub', '') !== '1' || !('serviceWorker' in navigator) || !loc) return;
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    const sub = await reg.pushManager.getSubscription();
+    if (!sub) return;
+    await fetch('/api/subscribe', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ subscription: sub, loc: { lat: loc.lat, lon: loc.lon, name: loc.name } })
+    });
+  } catch (e) {}
+}
 $('notifyBtn').onclick = async () => {
   if (!('Notification' in window)) {
     toast('Notifications are not supported in this browser.', false);
     return;
   }
-  if (Notification.permission === 'granted') {
-    toast('Severe-weather alerts are on while Atmos is open.', false);
-    paintNotify();
-    maybeNotify();
+  const p = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
+  paintNotify();
+  if (p !== 'granted') {
+    toast('Notifications were declined in the browser.', false);
     return;
   }
-  const p = await Notification.requestPermission();
-  paintNotify();
+  const pushed = await subscribePush();
   toast(
-    p === 'granted'
-      ? 'Alerts on — severe weather will ping this device.'
-      : 'Notifications were declined in the browser.',
+    pushed
+      ? 'Alerts on — severe weather will ping this device, even with Atmos closed.'
+      : 'Alerts on while Atmos is open. (Server push not configured yet.)',
     false
   );
+  maybeNotify();
+};
+$('langSel').onchange = (e) => {
+  setLang(e.target.value);
+  applyI18n();
+  paintRadarBtn();
+  if (W) render();
 };
 paintNotify();
 
@@ -1350,6 +1482,7 @@ paintNotify();
     store.set('atmos-wind', windUnit);
   }
   paintUnits();
+  applyI18n();
   const q = new URLSearchParams(location.search);
   if (q.get('lat') && q.get('lon')) {
     loc = {

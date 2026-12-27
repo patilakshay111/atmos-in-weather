@@ -4,7 +4,30 @@ All notable changes to Atmos are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 versioning follows [Semantic Versioning](https://semver.org/).
 
-## [1.2.0] — Unreleased
+## [1.3.0] — 2026-12-28
+
+### Added
+
+- Per-city share links: `/s` unfurls with per-condition OG preview cards
+- Rain radar: animated RainViewer layer on Leaflet (lazy-loaded), play/pause
+  with visible state, click-anywhere location picking
+- Compare-places strip and "warmer/cooler than yesterday" hero pill
+- Wind/pressure unit toggle (km/h·mph, hPa·inHg, mm·in)
+- Civil dawn/dusk + sunshine duration in the sun card
+- English/हिन्दी UI (footer language selector, locale auto-detect)
+- Real Web Push: Vercel functions (`api/subscribe`, `api/cron`) + Upstash
+  storage; degrades to in-session alerts when unconfigured
+- Accessibility: axe-core e2e check (zero critical/serious violations),
+  contrast-verified text tokens, bundle-budget CI gate, CodeQL + Dependabot,
+  JSDoc type-checking for the pure modules
+
+### Fixed
+
+- RainViewer API endpoint moved (`api.rainviewer.com/public/...`)
+- Leaflet default marker replaced with a CSS pin (broken-image box)
+- README live-demo badge URL (shields.io hyphen escaping)
+
+## [1.2.0] — 2026-12-28
 
 ### Added
 

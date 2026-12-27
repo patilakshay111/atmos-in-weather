@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 import { readFileSync } from 'node:fs';
 
 const fixture = (name) => readFileSync(new URL(`../fixtures/${name}.json`, import.meta.url), 'utf8');
@@ -58,4 +59,17 @@ test('mobile 390px: no horizontal overflow', async ({ page }) => {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
   await shot(page, 'mobile-390');
+});
+
+test('a11y: no critical/serious axe violations (night scene)', async ({ page }) => {
+  await mockApis(page, fixture('night'));
+  await page.goto('/?lat=19.076&lon=72.8777&name=Mumbai');
+  await expect(page.locator('#condText')).toHaveText('Clear sky');
+  // Wait for entrance animations to settle (mid-transition opacity skews contrast).
+  await page.waitForFunction(() => document.querySelectorAll('.reveal:not(.in)').length === 0);
+  await page.waitForTimeout(1000);
+  // Radar map internals (Leaflet) are third-party DOM — excluded.
+  const results = await new AxeBuilder({ page }).exclude('#radarMap').analyze();
+  const blocking = results.violations.filter((v) => ['critical', 'serious'].includes(v.impact));
+  expect(blocking.map((v) => v.id)).toEqual([]);
 });

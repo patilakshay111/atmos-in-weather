@@ -28,6 +28,13 @@ export async function fetchCurrent(lat, lon) {
   return d.current;
 }
 
+/** Yesterday's high temperature (for the "warmer than yesterday" pill). */
+export async function fetchYesterdayMax(lat, lon) {
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=temperature_2m_max&past_days=1&timezone=auto`;
+  const d = await fetchJSON(url);
+  return d.daily.temperature_2m_max[0];
+}
+
 export function reverseName(lat, lon) {
   return fetchJSON(
     `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`

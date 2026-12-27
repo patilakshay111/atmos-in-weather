@@ -1,0 +1,14 @@
+{
+  "include": ["js/utils.js", "js/moon.js", "js/weather-codes.js", "js/icons.js"],
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "strict": false,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true
+  }
+}

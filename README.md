@@ -46,21 +46,33 @@ phase-accurate moon — free, no API key, no sign-up.
 - **7-day outlook** — temperature-range bars, precipitation chance, and
   expandable per-day details (sun times, UV max, rain total, wind max)
 - **Sun & moon** — sunrise–sunset arc tracking the sun's position, daylight
-  length, and a moon rendered with the true phase for today's date
+  length, civil dawn/dusk, sunshine duration, and a moon rendered with the
+  true phase for today's date
 - **Air quality** — US AQI gauge with PM2.5 / PM10 / NO₂ / CO breakdown and
   health guidance
+- **Rain radar** — animated precipitation map (RainViewer + Leaflet, loaded
+  lazily); click anywhere on the map to load that exact spot's weather
 - **Smart insight** — plain-language summary (umbrella? sunscreen? ice?)
   plus Go / Caution / Avoid verdicts for running, cycling, outdoors and
   stargazing based on live conditions
-- °C/°F toggle, shareable links (`?lat&lon&name`), offline cache of last
-  data, auto-refresh every 15 minutes, reduced-motion support, fully
-  responsive down to small phones
+- **Compare places** — side-by-side current conditions for your saved places,
+  plus a "warmer/cooler than yesterday" pill in the hero
+- **Severe-weather alerts** — bell button enables notifications: in-session
+  always, and true Web Push (even with Atmos closed) when the optional
+  serverless push backend is configured (see below)
+- °C/°F toggle, wind/pressure unit toggle (km/h·mph, hPa·inHg), shareable
+  links that unfurl with a per-condition preview card, English/हिन्दी UI,
+  offline support via service worker, auto-refresh every 15 minutes,
+  reduced-motion support, fully responsive down to small phones
 
 ## Tech
 
-Single self-contained `index.html` (HTML + CSS + vanilla JS, no build step).
-Icons are inline SVG plus generated favicon/PWA assets under `assets/icons/`
-with the manifest at `assets/site.webmanifest`.
+Static site, no build step for deployment: `index.html` (markup + styles)
+plus vanilla JS ES modules in `js/` (`app`, `api`, `sky`, `moon`, `icons`,
+`utils`, `weather-codes`, `i18n`). Leaflet loads lazily for the radar.
+Optional Vercel serverless functions in `api/` handle share-link unfurls
+(`/s`) and Web Push (`/api/subscribe`, `/api/cron`); everything degrades
+gracefully when they are absent. Icons/PWA assets live in `assets/`.
 
 Data (all free, no key required):
 
@@ -70,31 +82,64 @@ Data (all free, no key required):
 - [Open-Meteo air-quality API](https://air-quality-api.open-meteo.com) — US AQI & pollutants
 - [BigDataCloud](https://www.bigdatacloud.net) reverse geocode (client API)
   and [ipapi.co](https://ipapi.co) IP-location fallback
+- [RainViewer](https://www.rainviewer.com) radar tiles +
+  [OpenStreetMap](https://www.openstreetmap.org) basemap (Leaflet)
 
 ## Run locally
 
-```powershell
-python -m http.server 8765 --bind 127.0.0.1
+```bash
+npm install
+npm run dev        # zero-dependency dev server
 ```
 
 Then open <http://127.0.0.1:8765/>. `localhost` matters: browsers only allow
 automatic geolocation on secure contexts (HTTPS or localhost), so opening
 the file directly or over plain HTTP loses auto-location (search still works).
 
+### Optional: server push notifications
+
+The bell button works in-session out of the box. For background Web Push
+(severe alerts even when Atmos is closed), connect a free Upstash/KV store
+in Vercel (it injects `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN`)
+and set these env vars:
+
+| Variable                                 | Value                                          |
+| ---------------------------------------- | ---------------------------------------------- |
+| `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` | from `npx web-push generate-vapid-keys`        |
+| `VAPID_SUBJECT`                          | optional, e.g. `mailto:you@example.com`        |
+| `CRON_SECRET`                            | optional shared secret for external cron pings |
+
+`vercel.json` schedules the daily free-tier cron (`0 6 * * *`); for checks
+every 30 minutes, ping `/api/cron?secret=…` from any free external cron
+service instead. Until configured, `/api/push-public.js` returns 503 and the
+UI falls back to in-session alerts.
+
 ## Project structure
 
 ```
 atmos-in-weather/
-├── index.html            the entire app (markup, styles, logic)
+├── index.html              app shell (markup + styles)
+├── js/                     ES modules: app, api, sky, moon, icons,
+│                           weather-codes, utils, i18n
+├── api/                    Vercel functions: share unfurler, push subscribe/cron
+├── lib/                    push subscription store (Upstash REST)
 ├── assets/
-│   ├── icons/            favicons (svg/ico/png), apple-touch-icon,
-│   │                     Android & PWA icons (192/512)
-│   └── site.webmanifest  PWA manifest (name, theme color, icons)
+│   ├── icons/              favicons, apple-touch-icon, PWA 192/512 icons
+│   ├── og/                 per-condition social preview cards
+│   └── site.webmanifest    PWA manifest
+├── scripts/                dev server + bundle budget check
+├── tests/
+│   ├── unit/               Node test-runner unit tests
+│   ├── e2e/                Playwright scene/a11y tests
+│   └── fixtures/           recorded API responses for e2e mocks
 ├── docs/
-│   ├── screenshots/      demo captures used in the table above
+│   ├── screenshots/        demo captures used in the table above
 │   └── social-preview.png  GitHub social preview card (1280×630)
-├── LICENSE               usage terms (no commercial use)
-└── README.md             this file
+├── .github/                CI + CodeQL workflows, templates
+├── sw.js                   service worker (offline shell)
+├── vercel.json             rewrites, crons, security/cache headers
+├── LICENSE                 usage terms (no commercial use)
+└── README.md               this file
 ```
 
 ## Data attribution

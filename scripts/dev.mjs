@@ -21,7 +21,18 @@ const MIME = {
 
 createServer(async (req, res) => {
   try {
-    const urlPath = decodeURIComponent(new URL(req.url, 'http://127.0.0.1').pathname);
+    const parsed = new URL(req.url, 'http://127.0.0.1');
+    if (parsed.pathname === '/s') {
+      // Local stand-in for the Vercel share unfurler (api/share.js)
+      const back = new URLSearchParams({
+        lat: parsed.searchParams.get('lat') || '',
+        lon: parsed.searchParams.get('lon') || '',
+        name: parsed.searchParams.get('name') || ''
+      });
+      res.writeHead(302, { Location: `/?${back}` });
+      return res.end();
+    }
+    const urlPath = decodeURIComponent(parsed.pathname);
     const rel =
       normalize(urlPath)
         .replace(/^(\.\.[/\\])+/, '')

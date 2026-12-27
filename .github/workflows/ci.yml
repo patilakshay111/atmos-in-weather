@@ -31,6 +31,12 @@ jobs:
       - name: Unit tests
         run: npm test
 
+      - name: Typecheck (pure modules)
+        run: npm run typecheck
+
+      - name: Bundle budget
+        run: npm run budget
+
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
 

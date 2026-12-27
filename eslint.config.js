@@ -25,6 +25,9 @@ const browserGlobals = {
   innerWidth: 'readonly',
   innerHeight: 'readonly',
   addEventListener: 'readonly',
+  IntersectionObserver: 'readonly',
+  atob: 'readonly',
+  NodeFilter: 'readonly',
   devicePixelRatio: 'readonly',
   Image: 'readonly',
   Blob: 'readonly'
@@ -52,6 +55,24 @@ export default defineConfig([
       ecmaVersion: 2022,
       sourceType: 'module',
       globals: { process: 'readonly' }
+    }
+  },
+  {
+    files: ['api/**/*.js', 'lib/**/*.js'],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: 'module',
+      globals: {
+        process: 'readonly',
+        URL: 'readonly',
+        URLSearchParams: 'readonly',
+        fetch: 'readonly',
+        Response: 'readonly'
+      }
+    },
+    rules: {
+      'no-unused-vars': ['warn', { argsIgnorePattern: '^_', caughtErrors: 'none' }],
+      'no-empty': ['error', { allowEmptyCatch: true }]
     }
   },
   {
