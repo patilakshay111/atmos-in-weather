@@ -73,6 +73,13 @@ svg{display:block}
 
 /* ---------- GLASS ---------- */
 .glass{background:var(--glass);border:1px solid var(--stroke);border-radius:var(--r);backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 18px 44px rgba(8,25,47,.20)}
+html.lenis-on{scroll-behavior:auto}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+::-webkit-scrollbar{width:9px}
+::-webkit-scrollbar-track{background:rgba(6,16,34,.25)}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.35);border-radius:5px;border:2px solid transparent;background-clip:content-box}
+::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.55);background-clip:content-box}
 .cardlabel{font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--ink3);display:flex;align-items:center;gap:8px}
 .cardlabel svg{width:15px;height:15px;opacity:.85}
 
@@ -400,7 +407,7 @@ footer a{color:#fff;font-weight:600}
       </div>
     </div>
     <svg id="hourChart" viewBox="0 0 1000 230" role="img" aria-label="Hourly temperature and precipitation chart"></svg>
-    <div class="strip" id="hourStrip" aria-label="Hourly tiles"></div>
+    <div class="strip" id="hourStrip" data-lenis-prevent aria-label="Hourly tiles"></div>
   </section>
 
   <!-- DAILY + AQI -->
@@ -492,10 +499,19 @@ footer a{color:#fff;font-weight:600}
 
 <div id="toast" role="status"><span id="toastText"></span><button id="toastBtn">Retry</button></div>
 
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* Lenis buttery wheel scrolling (desktop); native touch kept on mobile.
+   Falls back silently to native scrolling if the CDN is unreachable. */
+if(!RM&&typeof Lenis!=='undefined'){
+  const lenis=new Lenis({duration:1.15,smoothWheel:true,touchMultiplier:1.4});
+  document.documentElement.classList.add('lenis-on');
+  const lraf=t=>{lenis.raf(t);requestAnimationFrame(lraf)};
+  requestAnimationFrame(lraf);
+}
 const store={
   get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
   set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
@@ -503,7 +519,7 @@ const store={
 let unit=store.get('atmos-unit','C');
 let windUnit=store.get('atmos-wind','metric');
 let loc=store.get('atmos-loc',null);
-let W=null,AQ=null,lastKey='';
+let WX=null,AQ=null,lastKey='';
 const DEFAULT={name:'Mumbai',region:'Maharashtra',country:'India',lat:19.076,lon:72.8777};
 const fT=c=>unit==='C'?Math.round(c):Math.round(c*9/5+32);
 const tSuf=()=>unit==='C'?'°C':'°F';
@@ -545,7 +561,7 @@ function sceneFor(code,isDay,temp){
   if(code===2||code===1)return isDay?'partly-day':'partly-night';
   if(!isDay)return'clear-night';
   let h;
-  try{h=new Date(new Date().toLocaleString('en-US',{timeZone:W.timezone})).getHours()}catch(e){h=new Date().getHours()}
+  try{h=new Date(new Date().toLocaleString('en-US',{timeZone:WX.timezone})).getHours()}catch(e){h=new Date().getHours()}
   if(h>=17||h<6)return'clear-dusk';
   return'clear-day';
 }
@@ -616,12 +632,13 @@ function seedFx(){
   parts=[];const n=fxMode==='rain'?170:fxMode==='drizzle'?70:fxMode==='snow'?150:fxMode==='stars'?170:0;
   for(let i=0;i<n;i++)parts.push({x:Math.random()*W2,y:Math.random()*H2,r:.7+Math.random()*2.2,s:.4+Math.random(),o:Math.random()*6.28,tw:Math.random()*6.28});
 }
-let lastFxMode='';
+let lastFxMode='',isScrolling=false,scrollIdleT=null;
+addEventListener('scroll',()=>{isScrolling=true;clearTimeout(scrollIdleT);scrollIdleT=setTimeout(()=>isScrolling=false,140)},{passive:true});
 function drawFx(t){
   requestAnimationFrame(drawFx);
   if(fxMode!==lastFxMode){lastFxMode=fxMode;seedFx();}
+  if(RM||fxMode==='none'||!parts.length||isScrolling)return;
   cx2.clearRect(0,0,W2,H2);
-  if(RM||fxMode==='none'||!parts.length)return;
   if(fxMode==='rain'||fxMode==='drizzle'){
     cx2.strokeStyle='rgba(205,228,250,.55)';cx2.lineWidth=1.1;cx2.beginPath();
     parts.forEach(p=>{const len=fxMode==='rain'?16+p.s*8:7+p.s*4;p.y+=9*p.s;p.x+=1.6;
@@ -677,7 +694,7 @@ async function loadWeather(manual){
   const aq='https://air-quality-api.open-meteo.com/v1/air-quality?latitude='+loc.lat+'&longitude='+loc.lon+'&current=us_aqi,european_aqi,pm2_5,pm10,carbon_monoxide,nitrogen_dioxide&timezone=auto';
   try{
     const [w,a]=await Promise.all([fetchJSON(fc),fetchJSON(aq).catch(()=>null)]);
-    W=w;AQ=a;lastKey=key;
+    WX=w;AQ=a;lastKey=key;
     store.set('atmos-cache-'+key,{w,a,t:Date.now()});
     store.set('atmos-loc',loc);
     render();
@@ -685,26 +702,26 @@ async function loadWeather(manual){
     if(manual)toast('Weather refreshed for '+loc.name,true);
   }catch(e){
     const cache=store.get('atmos-cache-'+key,null);
-    if(cache){W=cache.w;AQ=cache.a;render();$('updatedAt').textContent='Offline — showing last data from '+new Date(cache.t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});}
+    if(cache){WX=cache.w;AQ=cache.a;render();$('updatedAt').textContent='Offline — showing last data from '+new Date(cache.t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});}
     toast('Could not reach the weather service. Check your connection.',true);
   }finally{$('refreshIcon').classList.remove('spin')}
 }
 
 /* ---------- render ---------- */
 function render(){
-  if(!W)return;
-  const c=W.current,isDay=!!c.is_day,code=c.weather_code;
+  if(!WX)return;
+  const c=WX.current,isDay=!!c.is_day,code=c.weather_code;
   setScene(sceneFor(code,isDay,c.temperature_2m));
   $('locName').textContent=loc.name;
-  $('locSub').textContent=[loc.region,loc.country].filter(Boolean).join(', ')||W.timezone.replace('_',' ');
-  $('footCoord').textContent=loc.lat.toFixed(2)+'° , '+loc.lon.toFixed(2)+'° · '+W.timezone.replace('_',' ');
+  $('locSub').textContent=[loc.region,loc.country].filter(Boolean).join(', ')||WX.timezone.replace('_',' ');
+  $('footCoord').textContent=loc.lat.toFixed(2)+'° , '+loc.lon.toFixed(2)+'° · '+WX.timezone.replace('_',' ');
   $('bigTemp').textContent=fT(c.temperature_2m);
   $('bigDeg').textContent=tSuf();
   $('condIcon').innerHTML=icon(code,isDay,34);
   $('condText').textContent=CODE_LABEL[code]||'—';
   const feelsD=c.apparent_temperature-c.temperature_2m;
   $('feelsText').textContent='Feels like '+fT(c.apparent_temperature)+tSuf()+(Math.abs(feelsD)>=1?' ('+(feelsD>0?'warmer':'cooler')+' than the actual temperature)':'');
-  const d=W.daily;
+  const d=WX.daily;
   const chip=(inner)=>'<span class="chip">'+inner+'</span>';
   const icoS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 17V5M6 11l6-6 6 6M4 21h16"/></svg>';
   const icoS2='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 7V17M6 13l6 6 6-6M4 3h16"/></svg>';
@@ -738,7 +755,7 @@ function render(){
 }
 function localNow(){
   /* current wall time at the location, as a Date in local-parse terms */
-  try{return new Date(new Date().toLocaleString('en-US',{timeZone:W.timezone}))}catch(e){return new Date()}
+  try{return new Date(new Date().toLocaleString('en-US',{timeZone:WX.timezone}))}catch(e){return new Date()}
 }
 let clockTimer=null;
 function updateClock(){
@@ -750,13 +767,13 @@ function updateClock(){
   tick();clockTimer=setInterval(tick,1000);
 }
 function localFromTZ(){
-  try{const ts=new Date(new Date().toLocaleString('en-US',{timeZone:W.timezone}));return{ts}}catch(e){return{ts:new Date()}}
+  try{const ts=new Date(new Date().toLocaleString('en-US',{timeZone:WX.timezone}));return{ts}}catch(e){return{ts:new Date()}}
 }
 
 /* hourly chart */
 function hourIndex(){
-  const now=W.current.time; // "2026-12-27T23:00"
-  let idx=W.hourly.time.findIndex(t=>t>=now);
+  const now=WX.current.time; // "2026-12-27T23:00"
+  let idx=WX.hourly.time.findIndex(t=>t>=now);
   return idx<0?0:idx;
 }
 function smoothPath(pts){
@@ -770,7 +787,7 @@ function smoothPath(pts){
   }return d;
 }
 function renderHourly(){
-  const H=W.hourly,start=hourIndex(),N=24;
+  const H=WX.hourly,start=hourIndex(),N=24;
   const temps=[],probs=[],codes=[],days=[];
   for(let i=start;i<start+N&&i<H.time.length;i++){temps.push(H.temperature_2m[i]);probs.push(H.precipitation_probability?.[i]||0);codes.push(H.weather_code[i]);days.push(!!H.is_day[i])}
   const minT=Math.min(...temps)-1.5,maxT=Math.max(...temps)+1.5;
@@ -820,11 +837,11 @@ function renderHourly(){
 
 /* re-render hourly chart when crossing the mobile breakpoint */
 let wasMobile=innerWidth<640,rzT=null;
-addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{const m=innerWidth<640;if(m!==wasMobile){wasMobile=m;if(W)renderHourly()}},200)});
+addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{const m=innerWidth<640;if(m!==wasMobile){wasMobile=m;if(WX)renderHourly()}},200)});
 
 /* daily */
 function renderDaily(){
-  const raw=W.daily,d={time:raw.time.slice(0,7)};
+  const raw=WX.daily,d={time:raw.time.slice(0,7)};
   ['weather_code','temperature_2m_max','temperature_2m_min','sunrise','sunset','uv_index_max','precipitation_sum','precipitation_probability_max','wind_speed_10m_max'].forEach(k=>{d[k]=(raw[k]||[]).slice(0,7)});
   let wMin=Infinity,wMax=-Infinity;
   d.temperature_2m_min.forEach(v=>wMin=Math.min(wMin,v));d.temperature_2m_max.forEach(v=>wMax=Math.max(wMax,v));
@@ -836,7 +853,7 @@ function renderDaily(){
     const left=((d.temperature_2m_min[i]-wMin)/span*100).toFixed(1);
     const width=Math.max(4,((d.temperature_2m_max[i]-d.temperature_2m_min[i])/span*100)).toFixed(1);
     const pp=d.precipitation_probability_max?.[i];
-    const isDay=!W.current.is_day?false:true;
+    const isDay=!WX.current.is_day?false:true;
     return '<div>'+
       '<button class="dayrow" data-i="'+i+'" aria-expanded="false" aria-label="'+name+' forecast, tap for details">'+
       '<span class="dn">'+name+'<small>'+dt.toLocaleDateString([],{month:'short',day:'numeric'})+'</small></span>'+
@@ -863,11 +880,11 @@ function renderDaily(){
 
 /* details */
 function currentHourVal(key){
-  const H=W.hourly;if(!H||!H[key])return null;
+  const H=WX.hourly;if(!H||!H[key])return null;
   const idx=hourIndex();return H[key][idx];
 }
 function renderDetails(){
-  const c=W.current;
+  const c=WX.current;
   $('dFeels').textContent=fT(c.apparent_temperature)+tSuf();
   const dd=c.apparent_temperature-c.temperature_2m;
   $('dFeelsSub').textContent=Math.abs(dd)<1?'Feels the same as the actual temperature.':dd>0?'Humidity is making it feel warmer than it is.':'Wind is making it feel cooler than it is.';
@@ -890,7 +907,7 @@ function renderDetails(){
   $('uvVal').textContent=uv==null?'—':Math.round(uv)+' · '+uvL;
   const uf=uv==null?0:Math.min(100,uv/11*100);
   $('uvFill').style.width=uf+'%';$('uvDot').style.left=uf+'%';
-  const uvMax=W.daily.uv_index_max?.[0];
+  const uvMax=WX.daily.uv_index_max?.[0];
   $('uvSub').textContent=(uvAdv||'')+(uvMax!=null?' Peak today: '+Math.round(uvMax)+' ('+uvMeta(uvMax)[0]+').':'');
   const vis=currentHourVal('visibility');
   if(vis!=null){const km=vis/1000;$('visVal').textContent=(km>=10?'10+ km':km.toFixed(1)+' km');
@@ -899,7 +916,7 @@ function renderDetails(){
   $('cloudVal').textContent=Math.round(c.cloud_cover)+'%';
   $('cloudSub').textContent=c.cloud_cover<15?'Mostly clear sky. Beautiful for stargazing tonight.':c.cloud_cover<50?'Scattered clouds drifting by.':c.cloud_cover<85?'Mostly cloudy.':'Fully overcast — a grey blanket overhead.';
   $('precVal').textContent=c.precipitation.toFixed(1)+' mm';
-  const nextP=W.hourly.precipitation_probability?.[hourIndex()+1];
+  const nextP=WX.hourly.precipitation_probability?.[hourIndex()+1];
   $('precSub').textContent='In the last 15 min.'+(nextP!=null?' Next hour rain chance: '+nextP+'%.':'');
 }
 
@@ -927,8 +944,8 @@ function renderAQI(){
 
 /* insight + activities */
 function renderInsight(){
-  const c=W.current,t=c.temperature_2m,code=c.weather_code;
-  const rainSoon=[...W.hourly.precipitation_probability.slice(hourIndex(),hourIndex()+6)].some(p=>p>=50);
+  const c=WX.current,t=c.temperature_2m,code=c.weather_code;
+  const rainSoon=[...WX.hourly.precipitation_probability.slice(hourIndex(),hourIndex()+6)].some(p=>p>=50);
   let txt='',tag='';
   if(code>=95){txt='A thunderstorm is overhead right now. Lightning can strike up to 16 km away — stay indoors until 30 minutes after the last thunder.';tag='Storm advice'}
   else if([61,63,65,66,67,80,81,82].includes(code)){txt='Rain is falling now ('+c.precipitation.toFixed(1)+' mm in the last 15 min). Carry an umbrella, expect wet roads, and give yourself extra travel time.';tag='Rain mode on'}
@@ -938,14 +955,14 @@ function renderInsight(){
   else if(t>=32){txt='It is hot — '+fT(t)+tSuf()+' with a feels-like of '+fT(c.apparent_temperature)+tSuf()+'. Hydrate often, seek shade between 11am and 3pm, and never leave anyone in a parked car.';tag='Heat advice'}
   else if(t<2){txt='Bitterly cold at '+fT(t)+tSuf()+'. Wind chill makes it feel like '+fT(c.apparent_temperature)+tSuf()+'. Layer up, cover exposed skin, and watch for ice.';tag='Cold snap'}
   else if(rainSoon){txt='Dry right now, but rain is likely within the next few hours. If you are heading out this afternoon, take an umbrella just in case.';tag='Rain incoming'}
-  else if(code<=1&&!!c.is_day){txt='Clear skies and '+fT(t)+tSuf()+' — a beautiful window to be outside. '+(W.daily.uv_index_max?.[0]>=6?'UV peaks at '+Math.round(W.daily.uv_index_max[0])+' today, so sunscreen is worth it.':'Enjoy it while it lasts.')}
+  else if(code<=1&&!!c.is_day){txt='Clear skies and '+fT(t)+tSuf()+' — a beautiful window to be outside. '+(WX.daily.uv_index_max?.[0]>=6?'UV peaks at '+Math.round(WX.daily.uv_index_max[0])+' today, so sunscreen is worth it.':'Enjoy it while it lasts.')}
   else if(code<=1&&!c.is_day){txt='A crystal-clear night at '+fT(t)+tSuf()+'. Excellent stargazing conditions — look up after 9pm.';tag='Stargazing night'}
   else{txt=(CODE_LABEL[code]||'—')+' kind of day at '+fT(t)+tSuf()+'. '+(c.wind_speed_10m>30?'It is breezy — hold onto your hat.':'Comfortable conditions overall.')}
   if(!tag)tag='Live analysis';
   $('insightText').textContent=txt;$('insightTag').textContent=tag;
 }
 function verdictFor(kind){
-  const c=W.current,t=c.temperature_2m,code=c.weather_code;
+  const c=WX.current,t=c.temperature_2m,code=c.weather_code;
   const wet=[61,63,65,66,67,80,81,82,95,96,99].includes(code);
   const storm=code>=95, snow=[71,73,75,77,85,86].includes(code);
   const uv=currentHourVal('uv_index')||0;
@@ -989,7 +1006,7 @@ function renderActivities(){
     const[v,label]=verdictFor(d[0]);
     return '<span class="act"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+d[2]+'</svg>'+d[1]+'<span class="verdict v-'+v+'">'+label+'</span></span>';
   }).join('');
-  const c=W.current;
+  const c=WX.current;
   $('activitiesNote').textContent='Based on right now: '+CODE_LABEL[c.weather_code]+', '+fT(c.temperature_2m)+tSuf()+', wind '+fWind(c.wind_speed_10m).v+' '+fWind(c.wind_speed_10m).u+(AQ?.current?.us_aqi!=null?', AQI '+Math.round(AQ.current.us_aqi):'')+'.';
 }
 
@@ -1107,19 +1124,19 @@ function paintUnits(){
   $('btnC').classList.toggle('on',unit==='C');$('btnC').setAttribute('aria-pressed',unit==='C');
   $('btnF').classList.toggle('on',unit==='F');$('btnF').setAttribute('aria-pressed',unit==='F');
 }
-$('btnC').onclick=()=>{unit='C';store.set('atmos-unit',unit);paintUnits();if(W)render()};
-$('btnF').onclick=()=>{unit='F';store.set('atmos-unit',unit);paintUnits();if(W)render()};
+$('btnC').onclick=()=>{unit='C';store.set('atmos-unit',unit);paintUnits();if(WX)render()};
+$('btnF').onclick=()=>{unit='F';store.set('atmos-unit',unit);paintUnits();if(WX)render()};
 $('refreshBtn').onclick=()=>loadWeather(true);
 $('shareBtn').onclick=async()=>{
-  if(!W)return;
-  const c=W.current;
+  if(!WX)return;
+  const c=WX.current;
   const text=loc.name+': '+fT(c.temperature_2m)+tSuf()+', '+(CODE_LABEL[c.weather_code]||'')+' — via Atmos';
   const url=location.origin+location.pathname+'?lat='+loc.lat+'&lon='+loc.lon+'&name='+encodeURIComponent(loc.name);
   if(navigator.share){try{await navigator.share({title:'Atmos weather',text,url});return}catch(e){}}
   try{await navigator.clipboard.writeText(text+' '+url);toast('Summary copied — paste it anywhere to share.',false)}
   catch(e){toast(text,false)}
 };
-setInterval(()=>{if(W)loadWeather(false)},15*60*1000);
+setInterval(()=>{if(WX)loadWeather(false)},15*60*1000);
 
 /* ---------- boot ---------- */
 (async function boot(){
