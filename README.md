@@ -78,7 +78,7 @@ the file directly or over plain HTTP loses auto-location (search still works).
 ## Project structure
 
 ```
-atmos-weather/
+atmos-in-weather/
 ├── index.html            the entire app (markup, styles, logic)
 ├── assets/
 │   ├── icons/            favicons (svg/ico/png), apple-touch-icon,
