@@ -1,0 +1,61 @@
+import { test, expect } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+
+const fixture = (name) => readFileSync(new URL(`./fixtures/${name}.json`, import.meta.url), 'utf8');
+const AQ = fixture('air-quality');
+
+async function mockApis(page, forecastFixture) {
+  const json = (body) => ({ contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body });
+  await page.route('**tile.openstreetmap.org/**', (r) => r.abort());
+  await page.route('**tilecache.rainviewer.com/**', (r) => r.abort());
+  await page.route('**www.rainviewer.com/**', (r) => r.fulfill(json('{"radar":{"past":[],"nowcast":[]}}')));
+  await page.route('**air-quality-api.open-meteo.com/**', (r) => r.fulfill(json(AQ)));
+  await page.route('**api.open-meteo.com/**', (r) => r.fulfill(json(forecastFixture)));
+}
+
+const skyClass = (page) => page.evaluate(() => document.getElementById('sky').className);
+const shot = (page, name) => page.screenshot({ path: `media/${name}.png` });
+
+test('sunny day scene (Los Angeles fixture)', async ({ page }) => {
+  await mockApis(page, fixture('sun'));
+  await page.goto('/?lat=34.05&lon=-118.24&name=Los%20Angeles');
+  await expect(page.locator('#locName')).toHaveText('Los Angeles');
+  await expect(page.locator('#condText')).toHaveText('Clear sky');
+  expect(await skyClass(page)).toMatch(/sky-clear-(day|dusk)/);
+  await shot(page, 'sun');
+});
+
+test('rain scene (Rovaniemi fixture)', async ({ page }) => {
+  await mockApis(page, fixture('rain'));
+  await page.goto('/?lat=66.5&lon=25.7&name=Rovaniemi');
+  await expect(page.locator('#condText')).toHaveText('Light rain');
+  expect(await skyClass(page)).toContain('sky-rain');
+  await shot(page, 'rain');
+});
+
+test('snow scene (Juneau fixture)', async ({ page }) => {
+  await mockApis(page, fixture('snow'));
+  await page.goto('/?lat=58.3&lon=-134.42&name=Juneau');
+  await expect(page.locator('#condText')).toHaveText('Light snow');
+  expect(await skyClass(page)).toContain('sky-snow');
+  await shot(page, 'snow');
+});
+
+test('clear night + moon scene (Mumbai fixture)', async ({ page }) => {
+  await mockApis(page, fixture('night'));
+  await page.goto('/?lat=19.076&lon=72.8777&name=Mumbai');
+  await expect(page.locator('#condText')).toHaveText('Clear sky');
+  expect(await skyClass(page)).toContain('sky-clear-night');
+  await expect(page.locator('#moonInfo')).not.toHaveText('—');
+  await shot(page, 'night');
+});
+
+test('mobile 390px: no horizontal overflow', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await mockApis(page, fixture('night'));
+  await page.goto('/?lat=19.076&lon=72.8777&name=Mumbai');
+  await expect(page.locator('#condText')).toHaveText('Clear sky');
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+  await shot(page, 'mobile-390');
+});

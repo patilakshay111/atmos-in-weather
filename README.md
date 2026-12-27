@@ -4,6 +4,12 @@
 
 <h1 align="center">Atmos — Weather, beautifully alive</h1>
 
+<p align="center">
+  <a href="https://github.com/patilakshay111/atmos-in-weather/actions/workflows/ci.yml"><img src="https://github.com/patilakshay111/atmos-in-weather/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://atmos-in-weather.vercel.app/"><img src="https://img.shields.io/badge/live-atmos-in-weather.vercel.app-blue" alt="Live demo"></a>
+  <img src="https://img.shields.io/badge/license-all%20rights%20reserved-red" alt="License: All Rights Reserved">
+</p>
+
 A single-file weather website where the whole sky is alive: the background,
 sun, moon and weather effects change with the real conditions at the place
 you are viewing — clear day, golden dusk, starry night, rain, snow, fog or
@@ -17,12 +23,12 @@ phase-accurate moon — free, no API key, no sign-up.
 
 ## How it looks
 
-| Scene | Screenshot | Live conditions shown |
-|---|---|---|
-| ☀️ Sunny day | <img src="docs/screenshots/sunny-day-los-angeles.png" width="420" alt="Sunny day in Los Angeles"> | Clear sky, 17°C — Los Angeles, USA |
-| 🌙 Clear night + moon | <img src="docs/screenshots/clear-night-mumbai.png" width="420" alt="Clear night in Mumbai with moon"> | Clear sky, 22°C, waning gibbous moon — Mumbai, India |
-| 🌧️ Rain | <img src="docs/screenshots/rain-rovaniemi.png" width="420" alt="Rain in Rovaniemi"> | Light rain, 3°C, rain streaks — Rovaniemi, Finland |
-| ❄️ Snow | <img src="docs/screenshots/snow-juneau.png" width="420" alt="Snow in Juneau"> | Snow, −3°C, Arctic daylight 6h 27m — Juneau, Alaska |
+| Scene                 | Screenshot                                                                                            | Live conditions shown                                |
+| --------------------- | ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| ☀️ Sunny day          | <img src="docs/screenshots/sunny-day-los-angeles.webp" width="420" alt="Sunny day in Los Angeles">     | Clear sky, 17°C — Los Angeles, USA                   |
+| 🌙 Clear night + moon | <img src="docs/screenshots/clear-night-mumbai.webp" width="420" alt="Clear night in Mumbai with moon"> | Clear sky, 22°C, waning gibbous moon — Mumbai, India |
+| 🌧️ Rain               | <img src="docs/screenshots/rain-rovaniemi.webp" width="420" alt="Rain in Rovaniemi">                   | Light rain, 3°C, rain streaks — Rovaniemi, Finland   |
+| ❄️ Snow               | <img src="docs/screenshots/snow-juneau.webp" width="420" alt="Snow in Juneau">                         | Snow, −3°C, Arctic daylight 6h 27m — Juneau, Alaska  |
 
 ## Features
 

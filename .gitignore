@@ -1,1 +1,4 @@
-design-system/
+node_modules/
+media/
+test-results/
+coverage/

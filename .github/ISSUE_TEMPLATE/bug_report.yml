@@ -1,0 +1,24 @@
+name: Bug report
+description: Report a problem with Atmos
+labels: [bug]
+body:
+  - type: textarea
+    attributes:
+      label: What happened?
+      description: Describe the bug and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Steps to reproduce
+      description: City searched / shared link, browser, device.
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Browser & device
+      placeholder: e.g. Chrome 120 on Windows, Safari on iPhone
+  - type: textarea
+    attributes:
+      label: Screenshots
+      description: Drop screenshots here if you have them (especially sky/scene issues).

@@ -1,0 +1,81 @@
+import js from '@eslint/js';
+import { defineConfig } from 'eslint/config';
+
+const browserGlobals = {
+  window: 'readonly',
+  document: 'readonly',
+  navigator: 'readonly',
+  localStorage: 'readonly',
+  fetch: 'readonly',
+  console: 'readonly',
+  setTimeout: 'readonly',
+  clearTimeout: 'readonly',
+  setInterval: 'readonly',
+  clearInterval: 'readonly',
+  requestAnimationFrame: 'readonly',
+  cancelAnimationFrame: 'readonly',
+  matchMedia: 'readonly',
+  location: 'readonly',
+  history: 'readonly',
+  URL: 'readonly',
+  URLSearchParams: 'readonly',
+  Notification: 'readonly',
+  L: 'readonly',
+  Event: 'readonly',
+  innerWidth: 'readonly',
+  innerHeight: 'readonly',
+  addEventListener: 'readonly',
+  devicePixelRatio: 'readonly',
+  Image: 'readonly',
+  Blob: 'readonly'
+};
+
+export default defineConfig([
+  { ignores: ['node_modules/**', 'media/**', 'test-results/**'] },
+  js.configs.recommended,
+  {
+    files: ['js/**/*.js', 'sw.js', 'scripts/**/*.mjs'],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: 'module',
+      globals: browserGlobals
+    },
+    rules: {
+      'no-unused-vars': ['warn', { argsIgnorePattern: '^_', caughtErrors: 'none' }],
+      'no-empty': ['error', { allowEmptyCatch: true }],
+      'no-console': 'off'
+    }
+  },
+  {
+    files: ['scripts/**/*.mjs'],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: 'module',
+      globals: { process: 'readonly' }
+    }
+  },
+  {
+    files: ['sw.js'],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: 'module',
+      globals: { self: 'readonly', caches: 'readonly' }
+    }
+  },
+  {
+    files: ['tests/**/*.js', 'playwright.config.js', 'eslint.config.js'],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: 'module',
+      // document/innerWidth appear inside page.evaluate() callbacks (browser context)
+      globals: {
+        process: 'readonly',
+        __dirname: 'readonly',
+        URL: 'readonly',
+        document: 'readonly',
+        innerWidth: 'readonly'
+      }
+    },
+    rules: { 'no-unused-vars': 'warn' }
+  }
+]);
