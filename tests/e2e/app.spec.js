@@ -10,8 +10,11 @@ async function mockApis(page, forecastFixture) {
   await page.route('**tile.openstreetmap.org/**', (r) => r.abort());
   await page.route('**tilecache.rainviewer.com/**', (r) => r.abort());
   await page.route('**api.rainviewer.com/**', (r) => r.fulfill(json('{"radar":{"past":[],"nowcast":[]}}')));
-  await page.route('**air-quality-api.open-meteo.com/**', (r) => r.fulfill(json(AQ)));
-  await page.route('**api.open-meteo.com/**', (r) => r.fulfill(json(forecastFixture)));
+  await page.route('**://air-quality-api.open-meteo.com/**', (r) => r.fulfill(json(AQ)));
+  await page.route('**://geocoding-api.open-meteo.com/**', (r) =>
+    r.fulfill(json('{"results":[{"name":"Berlin","latitude":52.52,"longitude":13.41,"country":"Germany"}]}'))
+  );
+  await page.route('**://api.open-meteo.com/**', (r) => r.fulfill(json(forecastFixture)));
 }
 
 const skyClass = (page) => page.evaluate(() => document.getElementById('sky').className);
@@ -72,4 +75,21 @@ test('a11y: no critical/serious axe violations (night scene)', async ({ page }) 
   const results = await new AxeBuilder({ page }).exclude('#radarMap').analyze();
   const blocking = results.violations.filter((v) => ['critical', 'serious'].includes(v.impact));
   expect(blocking.map((v) => v.id)).toEqual([]);
+});
+
+test('smart-alert prefs save locally; trip planner renders days', async ({ page }) => {
+  await mockApis(page, fixture('night'));
+  await page.goto('/?lat=19.076&lon=72.8777&name=Mumbai');
+  await expect(page.locator('#condText')).toHaveText('Clear sky');
+  await page.fill('#wakeTime', '06:30');
+  await page.click('#setHomeBtn');
+  await page.click('#savePrefsBtn');
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('atmos-alert-prefs')));
+  expect(saved.wake).toBe('06:30');
+  expect(saved.home?.name).toBe('Mumbai');
+  await page.fill('#tripCity', 'Berlin');
+  await page.click('#tripGenBtn');
+  await expect(page.locator('.trip-day')).toHaveCount(3);
+  await expect(page.locator('#tripOut')).toContainText('Pack:');
+  await shot(page, 'trip');
 });

@@ -1419,7 +1419,11 @@ async function subscribePush() {
     const r = await fetch('/api/subscribe', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ subscription: sub, loc: { lat: loc.lat, lon: loc.lon, name: loc.name } })
+      body: JSON.stringify({
+        subscription: sub,
+        loc: { lat: loc.lat, lon: loc.lon, name: loc.name },
+        prefs: readPrefsFromUI()
+      })
     });
     if (r.ok) {
       store.set('atmos-push-sub', '1');
@@ -1439,7 +1443,11 @@ async function syncPushLoc() {
     await fetch('/api/subscribe', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ subscription: sub, loc: { lat: loc.lat, lon: loc.lon, name: loc.name } })
+      body: JSON.stringify({
+        subscription: sub,
+        loc: { lat: loc.lat, lon: loc.lon, name: loc.name },
+        prefs: readPrefsFromUI()
+      })
     });
   } catch (e) {}
 }
@@ -1470,6 +1478,132 @@ $('langSel').onchange = (e) => {
   if (W) render();
 };
 paintNotify();
+
+/* ---------- smart-alert preferences ---------- */
+let prefsHome = null,
+  prefsWork = null;
+function readPrefsFromUI() {
+  return {
+    rain: $('prefRain').checked,
+    uv: $('prefUv').checked,
+    morning: $('prefMorning').checked,
+    wake: $('wakeTime').value || '07:00',
+    leave: $('leaveTime').value || '',
+    tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    home: prefsHome,
+    work: prefsWork
+  };
+}
+function loadPrefsIntoUI() {
+  const p = store.get('atmos-alert-prefs', null);
+  if (p) {
+    $('prefRain').checked = p.rain !== false;
+    $('prefUv').checked = p.uv !== false;
+    $('prefMorning').checked = !!p.morning;
+    if (p.wake) $('wakeTime').value = p.wake;
+    if (p.leave) $('leaveTime').value = p.leave;
+    prefsHome = p.home || null;
+    prefsWork = p.work || null;
+  }
+  $('homeName').textContent = prefsHome?.name || '—';
+  $('workName').textContent = prefsWork?.name || '—';
+  const iso = (d) => d.toISOString().slice(0, 10);
+  if (!$('tripFrom').value) $('tripFrom').value = iso(new Date());
+  if (!$('tripTo').value) {
+    const plus3 = new Date();
+    plus3.setDate(plus3.getDate() + 3);
+    $('tripTo').value = iso(plus3);
+  }
+}
+$('setHomeBtn').onclick = () => {
+  if (!loc) return;
+  prefsHome = { lat: loc.lat, lon: loc.lon, name: loc.name };
+  $('homeName').textContent = loc.name;
+};
+$('setWorkBtn').onclick = () => {
+  if (!loc) return;
+  prefsWork = { lat: loc.lat, lon: loc.lon, name: loc.name };
+  $('workName').textContent = loc.name;
+};
+$('savePrefsBtn').onclick = async () => {
+  const prefs = readPrefsFromUI();
+  store.set('atmos-alert-prefs', prefs);
+  if (store.get('atmos-push-sub', '') === '1') await syncPushLoc();
+  toast('Alert preferences saved.', false);
+};
+loadPrefsIntoUI();
+
+/* ---------- trip packing planner ---------- */
+$('tripGenBtn').onclick = async () => {
+  const city = $('tripCity').value.trim();
+  const from = $('tripFrom').value,
+    to = $('tripTo').value;
+  const out = $('tripOut');
+  if (city.length < 2 || !from || !to) {
+    out.textContent = 'Enter a destination and both dates.';
+    return;
+  }
+  out.textContent = 'Planning…';
+  try {
+    const g = await fetchJSON(
+      'https://geocoding-api.open-meteo.com/v1/search?name=' +
+        encodeURIComponent(city) +
+        '&count=1&language=en&format=json'
+    );
+    const r = g.results?.[0];
+    if (!r) throw new Error('place-not-found');
+    const d = await fetchJSON(
+      `https://api.open-meteo.com/v1/forecast?latitude=${r.latitude}&longitude=${r.longitude}` +
+        `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max` +
+        `&start_date=${from}&end_date=${to}&timezone=auto`
+    );
+    const pack = new Set();
+    let cards = '';
+    d.daily.time.forEach((isoDay, i) => {
+      const code = d.daily.weather_code[i];
+      const hi = Math.round(d.daily.temperature_2m_max[i]);
+      const lo = Math.round(d.daily.temperature_2m_min[i]);
+      const pp = d.daily.precipitation_probability_max?.[i] || 0;
+      const wi = Math.round(d.daily.wind_speed_10m_max[i]);
+      const dow = new Date(isoDay + 'T12:00:00').toLocaleDateString([], {
+        weekday: 'short',
+        day: 'numeric',
+        month: 'short'
+      });
+      cards +=
+        '<div class="trip-day"><div class="td-name">' +
+        dow +
+        '</div>' +
+        icon(code, true, 26) +
+        '<div class="td-temp">' +
+        fT(hi) +
+        '° / ' +
+        fT(lo) +
+        '°</div><div class="td-cond">' +
+        (CODE_LABEL[code] || '') +
+        ' · rain ' +
+        pp +
+        '% · wind ' +
+        wi +
+        ' km/h</div></div>';
+      if (pp >= 40 || [61, 63, 65, 80, 81, 82, 95].includes(code)) pack.add('Umbrella / rain jacket');
+      if (hi >= 30) pack.add('Light breathable clothes + sunscreen');
+      if (lo <= 5) pack.add('Warm insulated layers');
+      if (lo <= 12 && hi >= 28) pack.add('A light layer for cool evenings');
+      if ([71, 73, 75, 85, 86].includes(code)) pack.add('Snow boots, gloves & thermal socks');
+      if (wi >= 30) pack.add('Windbreaker');
+    });
+    if (!pack.size) pack.add('Comfortable everyday clothes');
+    out.innerHTML =
+      '<div class="trip-days">' +
+      cards +
+      '</div><div><b style="color:#fff">Pack:</b> ' +
+      [...pack].join(' · ') +
+      '</div>';
+  } catch (e) {
+    out.textContent = 'Could not plan that trip — try another city, or dates within about two weeks.';
+  }
+};
 
 /* ---------- boot ---------- */
 (async function boot() {

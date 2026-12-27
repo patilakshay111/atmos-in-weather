@@ -94,7 +94,8 @@ export default defineConfig([
         __dirname: 'readonly',
         URL: 'readonly',
         document: 'readonly',
-        innerWidth: 'readonly'
+        innerWidth: 'readonly',
+        localStorage: 'readonly'
       }
     },
     rules: { 'no-unused-vars': 'warn' }

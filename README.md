@@ -57,6 +57,10 @@ phase-accurate moon — free, no API key, no sign-up.
   stargazing based on live conditions
 - **Compare places** — side-by-side current conditions for your saved places,
   plus a "warmer/cooler than yesterday" pill in the hero
+- **Trip packing planner** — destination + dates → day-by-day weather with a
+  generated packing list
+- **Live wallpaper feed** — `/api/wallpaper?lat=..&lon=..` redirects to the
+  current-condition card; point any auto-refresh wallpaper app at it
 - **Severe-weather alerts** — bell button enables notifications: in-session
   always, and true Web Push (even with Atmos closed) when the optional
   serverless push backend is configured (see below)
@@ -121,7 +125,7 @@ atmos-in-weather/
 ├── index.html              app shell (markup + styles)
 ├── js/                     ES modules: app, api, sky, moon, icons,
 │                           weather-codes, utils, i18n
-├── api/                    Vercel functions: share unfurler, push subscribe/cron
+├── api/                    Vercel functions: share unfurler, push subscribe/cron, wallpaper
 ├── lib/                    push subscription store (Upstash REST)
 ├── assets/
 │   ├── icons/              favicons, apple-touch-icon, PWA 192/512 icons
