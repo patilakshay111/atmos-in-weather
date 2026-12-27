@@ -1454,11 +1454,11 @@ $('notifyBtn').onclick = async () => {
     toast('Notifications were declined in the browser.', false);
     return;
   }
-  const pushed = await subscribePush();
+  const pushed = store.get('atmos-push-sub', '') === '1' ? true : await subscribePush();
   toast(
     pushed
       ? 'Alerts on — severe weather will ping this device, even with Atmos closed.'
-      : 'Alerts on while Atmos is open. (Server push not configured yet.)',
+      : 'Alerts are on — severe-weather alerts will appear while Atmos is open.',
     false
   );
   maybeNotify();
