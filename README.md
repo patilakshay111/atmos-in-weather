@@ -1,4 +1,8 @@
-# Atmos — Weather, beautifully alive
+<p align="center">
+  <img src="assets/icons/icon-512.png" width="110" alt="Atmos logo">
+</p>
+
+<h1 align="center">Atmos — Weather, beautifully alive</h1>
 
 A single-file weather website where the whole sky is alive: the background,
 sun, moon and weather effects change with the real conditions at the place
@@ -81,7 +85,8 @@ atmos-weather/
 │   │                     Android & PWA icons (192/512)
 │   └── site.webmanifest  PWA manifest (name, theme color, icons)
 ├── docs/
-│   └── screenshots/      demo captures used in the table above
+│   ├── screenshots/      demo captures used in the table above
+│   └── social-preview.png  GitHub social preview card (1280×630)
 ├── LICENSE               usage terms (no commercial use)
 └── README.md             this file
 ```
