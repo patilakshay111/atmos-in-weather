@@ -15,10 +15,10 @@ phase-accurate moon — free, no API key, no sign-up.
 
 | Scene | Screenshot | Live conditions shown |
 |---|---|---|
-| ☀️ Sunny day | <img src="screenshots/sunny-day-los-angeles.png" width="420" alt="Sunny day in Los Angeles"> | Clear sky, 17°C — Los Angeles, USA |
-| 🌙 Clear night + moon | <img src="screenshots/clear-night-mumbai.png" width="420" alt="Clear night in Mumbai with moon"> | Clear sky, 22°C, waning gibbous moon — Mumbai, India |
-| 🌧️ Rain | <img src="screenshots/rain-rovaniemi.png" width="420" alt="Rain in Rovaniemi"> | Light rain, 3°C, rain streaks — Rovaniemi, Finland |
-| ❄️ Snow | <img src="screenshots/snow-juneau.png" width="420" alt="Snow in Juneau"> | Snow, −3°C, Arctic daylight 6h 27m — Juneau, Alaska |
+| ☀️ Sunny day | <img src="docs/screenshots/sunny-day-los-angeles.png" width="420" alt="Sunny day in Los Angeles"> | Clear sky, 17°C — Los Angeles, USA |
+| 🌙 Clear night + moon | <img src="docs/screenshots/clear-night-mumbai.png" width="420" alt="Clear night in Mumbai with moon"> | Clear sky, 22°C, waning gibbous moon — Mumbai, India |
+| 🌧️ Rain | <img src="docs/screenshots/rain-rovaniemi.png" width="420" alt="Rain in Rovaniemi"> | Light rain, 3°C, rain streaks — Rovaniemi, Finland |
+| ❄️ Snow | <img src="docs/screenshots/snow-juneau.png" width="420" alt="Snow in Juneau"> | Snow, −3°C, Arctic daylight 6h 27m — Juneau, Alaska |
 
 ## Features
 
@@ -49,9 +49,8 @@ phase-accurate moon — free, no API key, no sign-up.
 ## Tech
 
 Single self-contained `index.html` (HTML + CSS + vanilla JS, no build step).
-Icons are inline SVG plus generated favicon/PWA assets
-(`favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, `icon-192.png`,
-`icon-512.png`, `site.webmanifest`).
+Icons are inline SVG plus generated favicon/PWA assets under `assets/icons/`
+with the manifest at `assets/site.webmanifest`.
 
 Data (all free, no key required):
 
@@ -75,15 +74,16 @@ the file directly or over plain HTTP loses auto-location (search still works).
 ## Project structure
 
 ```
-index.html            the entire app (markup, styles, logic)
-favicon.svg/.ico      browser-tab logo (sun mark)
-favicon-16/32.png     small favicons
-apple-touch-icon.png  iPhone/iPad home-screen icon (180×180)
-icon-192/512.png      Android & PWA install icons
-site.webmanifest      PWA manifest (name, theme color, icons)
-screenshots/          demo captures used in the table above
-LICENSE               usage terms (no commercial use)
-README.md             this file
+atmos-weather/
+├── index.html            the entire app (markup, styles, logic)
+├── assets/
+│   ├── icons/            favicons (svg/ico/png), apple-touch-icon,
+│   │                     Android & PWA icons (192/512)
+│   └── site.webmanifest  PWA manifest (name, theme color, icons)
+├── docs/
+│   └── screenshots/      demo captures used in the table above
+├── LICENSE               usage terms (no commercial use)
+└── README.md             this file
 ```
 
 ## Data attribution
