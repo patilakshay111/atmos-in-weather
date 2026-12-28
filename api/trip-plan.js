@@ -9,7 +9,7 @@ import { CODE_LABEL } from '../js/weather-codes.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'method not allowed' });
-  const apiKey = process.env.GROQ_API_KEY;
+  const apiKey = (process.env.GROQ_API_KEY || '').trim();
   if (!apiKey) return res.status(503).json({ error: 'ai not configured' });
 
   let body = req.body || {};
@@ -49,26 +49,35 @@ export default async function handler(req, res) {
   if (!days.length) return res.status(502).json({ error: 'no forecast for those dates' });
 
   const { system, user } = buildTripPrompt({ city, country, from, to, days: dayCount, unit }, days);
-  try {
-    const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: process.env.GROQ_MODEL || 'llama-3.3-70b-versatile',
-        temperature: 0.6,
-        max_tokens: 1400,
-        messages: [
-          { role: 'system', content: system },
-          { role: 'user', content: user }
-        ]
-      })
-    });
-    if (!r.ok) return res.status(502).json({ error: 'ai unavailable' });
-    const data = await r.json();
-    const plan = data.choices?.[0]?.message?.content?.trim();
-    if (!plan) return res.status(502).json({ error: 'ai unavailable' });
-    return res.status(200).json({ plan, days: days.length });
-  } catch (e) {
-    return res.status(502).json({ error: 'ai unavailable' });
+  const models = [
+    ...new Set(
+      [(process.env.GROQ_MODEL || '').trim(), 'llama-3.3-70b-versatile', 'llama-3.1-8b-instant'].filter(Boolean)
+    )
+  ];
+  let lastStatus = 0;
+  for (const model of models) {
+    try {
+      const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model,
+          temperature: 0.6,
+          max_tokens: 1400,
+          messages: [
+            { role: 'system', content: system },
+            { role: 'user', content: user }
+          ]
+        })
+      });
+      lastStatus = r.status;
+      if (!r.ok) continue;
+      const data = await r.json();
+      const plan = data.choices?.[0]?.message?.content?.trim();
+      if (plan) return res.status(200).json({ plan, days: days.length, model });
+    } catch (e) {
+      lastStatus = 0;
+    }
   }
+  return res.status(502).json({ error: 'ai unavailable', detail: 'groq ' + lastStatus });
 }
