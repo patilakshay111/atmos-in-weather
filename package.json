@@ -1,6 +1,6 @@
 {
   "name": "atmos-in-weather",
-  "version": "1.6.7",
+  "version": "1.7.0",
   "description": "Atmos — a living-sky weather website (Open-Meteo, no API key).",
   "type": "module",
   "license": "SEE LICENSE IN LICENSE",

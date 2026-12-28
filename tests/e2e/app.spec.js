@@ -32,7 +32,7 @@ async function mockApis(page, forecastFixture) {
     r.fulfill(
       json(
         JSON.stringify({
-          plan: '**Day 1 in Berlin**\nArrive and settle in; light rain eases by evening.\n\nPack layers for cool mornings and keep the umbrella handy.'
+          plan: '## Day 1 in Berlin\nArrive and settle in; light rain eases by evening.\n\n- Pack layers for cool mornings\n- Keep the umbrella handy'
         })
       )
     )
@@ -140,7 +140,8 @@ test('smart-alert prefs save locally; trip planner renders days', async ({ page 
   await page.click('#tripGenBtn');
   await expect(page.locator('.trip-day')).toHaveCount(3);
   await expect(page.locator('#tripOut')).toContainText('Pack:');
-  await expect(page.locator('#tripAI')).toContainText('Day 1 in Berlin');
-  await expect(page.locator('#tripAI')).toContainText('Pack layers for cool mornings');
+  await expect(page.locator('#tripAI h2')).toContainText('Day 1 in Berlin');
+  await expect(page.locator('#tripAI li').first()).toContainText('Pack layers for cool mornings');
+  await expect(page.locator('.print-btn')).toBeVisible();
   await shot(page, 'trip');
 });

@@ -12,6 +12,14 @@ versioning follows [Semantic Versioning](https://semver.org/).
   unit/language choices now follow your Google account across devices
   (anonymous use remains browser-local only)
 
+## [1.7.0] — 2026-12-28
+
+### Added
+
+- AI trip plans now use structured Markdown (headings, bullets) rendered
+  safely on screen, with a Download / Print PDF export that prints only
+  the trip report (print stylesheet, no server PDF generation)
+
 ## [1.6.4] — 2026-12-28
 
 ### Fixed

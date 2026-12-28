@@ -58,8 +58,9 @@ phase-accurate moon — free, no API key, no sign-up.
 - **Compare places** — side-by-side current conditions for your saved places,
   plus a "warmer/cooler than yesterday" pill in the hero
 - **Trip packing planner** — destination + dates → day-by-day weather with a
-  generated packing list, plus an AI-written detailed plan in full sentences
-  (Groq, server-side key; rule-based output always shown as fallback)
+  generated packing list, plus an AI-written detailed plan in structured
+  Markdown (Groq, server-side key; rule-based output always shown as
+  fallback) and a **Download / Print PDF** export that prints just the report
 - **Live wallpaper feed** — `/api/wallpaper?lat=..&lon=..` redirects to the
   current-condition card; point any auto-refresh wallpaper app at it
 - **Google sign-in** — “Continue with Google” (server-verified, session

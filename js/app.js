@@ -1639,6 +1639,48 @@ function escHtml(s) {
     (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]
   );
 }
+/* Minimal, safe Markdown rendering for Groq plans: headings, bullets,
+   bold, rules and paragraphs. Input is HTML-escaped first. */
+function renderTripMd(md) {
+  const bold = (s) => s.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+  let html = '',
+    inList = false;
+  const closeList = () => {
+    if (inList) {
+      html += '</ul>';
+      inList = false;
+    }
+  };
+  for (const raw of escHtml(md).split('\n')) {
+    const line = raw.trim();
+    if (!line) continue;
+    if (/^---+$/.test(line)) {
+      closeList();
+      html += '<hr>';
+      continue;
+    }
+    const h = line.match(/^(#{2,3})\s+(.*)$/);
+    if (h) {
+      closeList();
+      const lvl = h[1].length;
+      html += `<h${lvl}>` + bold(h[2]) + `</h${lvl}>`;
+      continue;
+    }
+    const li = line.match(/^[-*]\s+(.*)$/);
+    if (li) {
+      if (!inList) {
+        html += '<ul>';
+        inList = true;
+      }
+      html += '<li>' + bold(li[1]) + '</li>';
+      continue;
+    }
+    closeList();
+    html += '<p>' + bold(line) + '</p>';
+  }
+  closeList();
+  return html;
+}
 async function loadTripAI(meta) {
   const box = document.getElementById('tripAI');
   if (!box) return;
@@ -1652,11 +1694,7 @@ async function loadTripAI(meta) {
     });
     if (!r.ok) throw new Error('ai unavailable');
     const data = await r.json();
-    const html = escHtml(data.plan)
-      .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
-      .split(/\n{2,}/)
-      .map((p) => `<p>${p.replace(/\n/g, '<br>')}</p>`)
-      .join('');
+    const html = renderTripMd(data.plan);
     box.innerHTML = '<h3 class="trip-ai-h">Your detailed plan</h3>' + html;
   } catch (e) {
     box.hidden = true;
@@ -1827,7 +1865,8 @@ $('tripGenBtn').onclick = async () => {
       cards +
       '</div><div><b style="color:#fff">Pack:</b> ' +
       [...pack].join(' · ') +
-      '</div><div id="tripAI" class="trip-ai" hidden></div>';
+      '</div><div id="tripAI" class="trip-ai" hidden></div><div class="print-toolbar"><button type="button" class="navbtn print-btn">Download / Print PDF</button></div>';
+    out.querySelector('.print-btn').onclick = () => window.print();
     loadTripAI({
       city: r.name,
       country: r.country || '',
@@ -1882,7 +1921,7 @@ const HELP = {
   },
   trip: {
     title: 'Trip weather & packing',
-    body: 'Type a destination and Trip start/end dates (forecasts run about two weeks ahead), then \u201cPack for this trip\u201d. You get day-by-day weather, a packing list generated from the conditions (rain gear, warmth layers, sun protection, snow boots, windbreaker), and \u2014 when the AI planner is configured \u2014 a detailed day-by-day plan written in full sentences.'
+    body: 'Type a destination and Trip start/end dates (forecasts run about two weeks ahead), then \u201cPack for this trip\u201d. You get day-by-day weather, a packing list generated from the conditions (rain gear, warmth layers, sun protection, snow boots, windbreaker), and \u2014 when the AI planner is configured \u2014 a detailed day-by-day plan written in full sentences. Use Download / Print PDF to save a clean printable copy of just this report.'
   }
 };
 let helpReturnFocus = null;
