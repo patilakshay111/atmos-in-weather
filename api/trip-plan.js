@@ -52,7 +52,7 @@ export default async function handler(req, res) {
   // Groq retires model names over time (the 3.1/3.3 Llama IDs now 404), so
   // discover what is actually available to this key, then fall back to the
   // well-known names. GROQ_MODEL env always wins when set.
-  let lastStatus = 0;
+  let lastStatus;
   let discovered = [];
   try {
     const mr = await fetch('https://api.groq.com/openai/v1/models', {

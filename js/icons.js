@@ -17,7 +17,7 @@ export function icon(code, isDay, size) {
     );
   const smallMoon = '<path d="M15.5 1.8a4.6 4.6 0 1 0 5.2 6.4A5.6 5.6 0 0 1 15.5 1.8Z"/>';
   const drops = '<path d="M8 16v3M12.5 16.5v3M17 16v3"/>';
-  let inner = '';
+  let inner;
   if (code === 0) inner = isDay ? sun : moon;
   else if (code === 1)
     inner =
