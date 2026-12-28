@@ -99,7 +99,8 @@ export default defineConfig([
         URL: 'readonly',
         document: 'readonly',
         innerWidth: 'readonly',
-        localStorage: 'readonly'
+        localStorage: 'readonly',
+        Buffer: 'readonly'
       }
     },
     rules: { 'no-unused-vars': 'warn' }

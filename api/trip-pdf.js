@@ -1,16 +1,8 @@
-// Server-side PDF generation for trip reports (pdfmake, pure JS).
+// Server-side PDF generation for trip reports (pdf-lib, pure JS — no
+// filesystem fonts or browser needed, bundles cleanly on Vercel).
 // POST { city, country, from, to, unit, plan, days[], pack[] }
-//   -> application/pdf attachment. No external services or keys needed.
-import { createRequire } from 'node:module';
-import { buildTripPdfDoc } from '../lib/pdf-plan.js';
-
-const require = createRequire(import.meta.url);
-const pdfmake = require('pdfmake');
-const Roboto = require('pdfmake/fonts/Roboto');
-pdfmake.addFonts(Roboto);
-pdfmake.setUrlAccessPolicy(() => false);
-// Fonts are read from pdfmake's own package dir — allow only that prefix.
-pdfmake.setLocalAccessPolicy((p) => String(p).replace(/\\/g, '/').includes('pdfmake/fonts'));
+//   -> application/pdf attachment.
+import { renderTripPdf } from '../lib/pdf-render.js';
 
 const str = (v, max) => String(v ?? '').slice(0, max);
 const num = (v, fallback = 0) => (Number.isFinite(Number(v)) ? Number(v) : fallback);
@@ -47,8 +39,7 @@ export default async function handler(req, res) {
   const unit = body.unit === '°F' || body.unit === 'F' ? '°F' : '°C';
 
   try {
-    const dd = buildTripPdfDoc({ city, country: str(body.country, 80), from, to, unit, plan, days, pack });
-    const buf = await pdfmake.createPdf(dd).getBuffer();
+    const buf = await renderTripPdf({ city, country: str(body.country, 80), from, to, unit, plan, days, pack });
     const slug =
       city
         .toLowerCase()
@@ -57,7 +48,7 @@ export default async function handler(req, res) {
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Disposition', `attachment; filename="atmos-trip-${slug}.pdf"`);
     res.setHeader('Cache-Control', 'no-store');
-    return res.status(200).send(buf);
+    return res.status(200).send(Buffer.from(buf));
   } catch (e) {
     return res.status(502).json({ error: 'pdf generation failed' });
   }

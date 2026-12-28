@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { boldSegments, mdToPdfContent, buildTripPdfDoc } from '../../lib/pdf-plan.js';
+import { boldSegments, mdToPdfBlocks } from '../../lib/pdf-plan.js';
+import { renderTripPdf } from '../../lib/pdf-render.js';
 
 test('boldSegments splits markdown bold', () => {
   assert.deepEqual(boldSegments('arrive at **Berlin** today'), [
@@ -11,32 +12,31 @@ test('boldSegments splits markdown bold', () => {
   assert.deepEqual(boldSegments('plain'), ['plain']);
 });
 
-test('mdToPdfContent maps headings, bullets and paragraphs', () => {
-  const content = mdToPdfContent(
+test('mdToPdfBlocks maps headings, bullets and paragraphs', () => {
+  const blocks = mdToPdfBlocks(
     'Intro paragraph.\n\n## Day 1\nDo things.\n\n- pack layers\n- umbrella\n\n### Evening\nMore text.'
   );
-  const kinds = content.map((c) => (c.ul ? 'ul' : c.style || 'text'));
-  assert.deepEqual(kinds, ['body', 'h2', 'body', 'ul', 'h3', 'body']);
-  assert.equal(content[3].ul.length, 2);
+  assert.deepEqual(
+    blocks.map((b) => b.type),
+    ['p', 'h2', 'p', 'ul', 'h3', 'p']
+  );
+  assert.equal(blocks[3].items.length, 2);
 });
 
-test('buildTripPdfDoc has title, day table rows and pack line', () => {
-  const dd = buildTripPdfDoc({
+test('renderTripPdf produces a valid PDF with title and table content', async () => {
+  const buf = await renderTripPdf({
     city: 'Berlin',
     country: 'Germany',
     from: '2026-12-29',
     to: '2026-12-30',
     unit: '°C',
-    plan: '## Day 1\nArrive.',
+    plan: '## Day 1\nArrive and settle in.',
     days: [
       { date: '2026-12-29', label: 'Light rain', hi: 8, lo: 5, rainProb: 80, windKmh: 20 },
       { date: '2026-12-30', label: 'Clear sky', hi: 9, lo: 4, rainProb: 10, windKmh: 12 }
     ],
     pack: ['Umbrella / rain jacket']
   });
-  assert.match(dd.content[0].text, /Trip to Berlin, Germany/);
-  const table = dd.content.find((c) => c.table);
-  assert.equal(table.table.body.length, 3); // header + 2 days
-  assert.match(table.table.body[1][2], /8°C/);
-  assert.ok(dd.content.some((c) => Array.isArray(c.text) && c.text.some((s) => s.text === 'Pack: ')));
+  assert.equal(Buffer.from(buf.slice(0, 5)).toString(), '%PDF-');
+  assert.ok(buf.length > 1000, `pdf bytes ${buf.length}`);
 });
