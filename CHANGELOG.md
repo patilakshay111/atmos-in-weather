@@ -4,6 +4,15 @@ All notable changes to Atmos are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 versioning follows [Semantic Versioning](https://semver.org/).
 
+## [1.4.3] — 2026-12-28
+
+### Fixed
+
+- Bell now toggles off (with confirmation popup: "Turn off alerts? …will
+  stop notifications"), unsubscribes Web Push and honours the opt-out
+- Trip planner: labelled Start/End date fields, mobile-first stacked layout
+- Smart Alerts: labelled Wake/Leave time fields, mobile-friendly rows
+
 ## [1.3.0] — 2026-12-28
 
 ### Added

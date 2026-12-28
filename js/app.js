@@ -1370,13 +1370,17 @@ async function renderCompare() {
 }
 
 /* ---------- severe-weather notifications (in-session; Web Push needs a server) ---------- */
+function alertsOn() {
+  return 'Notification' in window && Notification.permission === 'granted' && store.get('atmos-alerts-off', '') !== '1';
+}
 function paintNotify() {
-  const granted = 'Notification' in window && Notification.permission === 'granted';
-  $('notifyBtn').classList.toggle('on', granted);
-  $('notifyBtn').setAttribute('aria-pressed', granted);
+  const on = alertsOn();
+  $('notifyBtn').classList.toggle('on', on);
+  $('notifyBtn').setAttribute('aria-pressed', on);
+  $('notifyBtn').setAttribute('aria-label', on ? 'Turn off severe-weather alerts' : 'Enable severe-weather alerts');
 }
 function maybeNotify() {
-  if (!('Notification' in window) || Notification.permission !== 'granted' || !W) return;
+  if (!alertsOn() || !W) return;
   const code = W.current.weather_code;
   if (![65, 82, 75, 95, 96, 99].includes(code)) return;
   const now = new Date();
@@ -1427,6 +1431,7 @@ async function subscribePush() {
     });
     if (r.ok) {
       store.set('atmos-push-sub', '1');
+      store.set('atmos-alerts-off', '');
       return true;
     }
     return false;
@@ -1451,17 +1456,64 @@ async function syncPushLoc() {
     });
   } catch (e) {}
 }
+async function turnOffAlerts() {
+  try {
+    if ('serviceWorker' in navigator) {
+      const reg = await navigator.serviceWorker.ready;
+      const sub = await reg.pushManager.getSubscription();
+      if (sub) {
+        await fetch('/api/subscribe', {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ endpoint: sub.endpoint })
+        }).catch(() => {});
+        await sub.unsubscribe();
+      }
+    }
+  } catch (e) {}
+  store.set('atmos-push-sub', '');
+  store.set('atmos-alerts-off', '1');
+  paintNotify();
+  toast('Alerts are off — you will not receive severe-weather notifications.', false);
+}
+let lastFocus = null;
+function openOffModal() {
+  lastFocus = document.activeElement;
+  $('offModal').hidden = false;
+  $('offCancel').focus();
+}
+function closeOffModal() {
+  $('offModal').hidden = true;
+  if (lastFocus) lastFocus.focus();
+}
+$('offCancel').onclick = closeOffModal;
+$('offConfirm').onclick = () => {
+  closeOffModal();
+  turnOffAlerts();
+};
+$('offModal').addEventListener('click', (e) => {
+  if (e.target === $('offModal')) closeOffModal();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !$('offModal').hidden) closeOffModal();
+});
 $('notifyBtn').onclick = async () => {
   if (!('Notification' in window)) {
     toast('Notifications are not supported in this browser.', false);
     return;
   }
+  if (alertsOn()) {
+    openOffModal();
+    return;
+  }
   const p = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
-  paintNotify();
   if (p !== 'granted') {
+    paintNotify();
     toast('Notifications were declined in the browser.', false);
     return;
   }
+  store.set('atmos-alerts-off', '');
+  paintNotify();
   const pushed = store.get('atmos-push-sub', '') === '1' ? true : await subscribePush();
   toast(
     pushed
