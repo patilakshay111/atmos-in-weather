@@ -1863,6 +1863,7 @@ $('tripGenBtn').onclick = async () => {
         `&start_date=${from}&end_date=${to}&timezone=auto`
     );
     const pack = new Set();
+    const RAIN_CODES = [51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82];
     const tripDaysArr = [];
     let cards = '';
     d.daily.time.forEach((isoDay, i) => {
@@ -1892,14 +1893,26 @@ $('tripGenBtn').onclick = async () => {
         '% · wind ' +
         wi +
         ' km/h</div></div>';
-      tripDaysArr.push({ date: isoDay, label: CODE_LABEL[code] || '', hi, lo, rainProb: pp, windKmh: wi });
-      if (pp >= 40 || [61, 63, 65, 80, 81, 82, 95].includes(code)) pack.add('Umbrella / rain jacket');
-      if (hi >= 30) pack.add('Light breathable clothes + sunscreen');
-      if (lo <= 5) pack.add('Warm insulated layers');
-      if (lo <= 12 && hi >= 28) pack.add('A light layer for cool evenings');
-      if ([71, 73, 75, 85, 86].includes(code)) pack.add('Snow boots, gloves & thermal socks');
-      if (wi >= 30) pack.add('Windbreaker');
+      tripDaysArr.push({ date: isoDay, label: CODE_LABEL[code] || '', hi, lo, rainProb: pp, windKmh: wi, code });
     });
+    // Aggregate packing rules — driven by the trip's overall extremes and
+    // day counts, so different trips produce genuinely different lists.
+    const maxHi = Math.max(...tripDaysArr.map((d) => d.hi));
+    const minLo = Math.min(...tripDaysArr.map((d) => d.lo));
+    const maxWind = Math.max(...tripDaysArr.map((d) => d.windKmh));
+    const rainDays = tripDaysArr.filter((d) => d.rainProb >= 40 || RAIN_CODES.includes(d.code)).length;
+    const snowDays = tripDaysArr.filter((d) => [71, 73, 75, 77, 85, 86].includes(d.code)).length;
+    const clearDays = tripDaysArr.filter((d) => [0, 1].includes(d.code)).length;
+    if (rainDays >= 1) pack.add('Umbrella / rain jacket');
+    if (rainDays >= 2) pack.add('Waterproof walking shoes');
+    if (snowDays >= 1) pack.add('Snow boots, gloves & thermal socks');
+    if (maxWind >= 30) pack.add('Windbreaker');
+    if (minLo <= 5) pack.add('Warm insulated layers');
+    if (minLo <= -2) pack.add('Thermal base layer');
+    if (maxHi >= 28) pack.add('Light breathable clothes');
+    if (maxHi >= 28 && clearDays >= 1) pack.add('Sunscreen + sun hat');
+    if (maxHi >= 29 && rainDays === 0) pack.add('Swimwear (warm, dry spell)');
+    if (minLo <= 12 && maxHi >= 26) pack.add('A light layer for cool evenings');
     if (!pack.size) pack.add('Comfortable everyday clothes');
     out.innerHTML =
       '<div class="trip-days">' +

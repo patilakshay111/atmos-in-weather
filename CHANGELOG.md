@@ -12,6 +12,16 @@ versioning follows [Semantic Versioning](https://semver.org/).
   unit/language choices now follow your Google account across devices
   (anonymous use remains browser-local only)
 
+## [1.8.4] — 2026-12-28
+
+### Fixed
+
+- PDF forecast table: aligned navy header band (white bold text vertically
+  centered), zebra rows and column rules
+- Trip packing list: aggregate rules (rain-day count, temperature extremes,
+  snow/clear/wind counts) instead of identical any-day triggers, so
+  different trips produce different lists
+
 ## [1.8.0] — 2026-12-28
 
 ### Added
