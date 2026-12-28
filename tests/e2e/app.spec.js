@@ -15,6 +15,15 @@ async function mockApis(page, forecastFixture) {
     r.fulfill(json('{"results":[{"name":"Berlin","latitude":52.52,"longitude":13.41,"country":"Germany"}]}'))
   );
   await page.route('**://api.open-meteo.com/**', (r) => r.fulfill(json(forecastFixture)));
+  await page.route('**/api/trip-plan', (r) =>
+    r.fulfill(
+      json(
+        JSON.stringify({
+          plan: '**Day 1 in Berlin**\nArrive and settle in; light rain eases by evening.\n\nPack layers for cool mornings and keep the umbrella handy.'
+        })
+      )
+    )
+  );
 }
 
 const skyClass = (page) => page.evaluate(() => document.getElementById('sky').className);
@@ -107,5 +116,7 @@ test('smart-alert prefs save locally; trip planner renders days', async ({ page 
   await page.click('#tripGenBtn');
   await expect(page.locator('.trip-day')).toHaveCount(3);
   await expect(page.locator('#tripOut')).toContainText('Pack:');
+  await expect(page.locator('#tripAI')).toContainText('Day 1 in Berlin');
+  await expect(page.locator('#tripAI')).toContainText('Pack layers for cool mornings');
   await shot(page, 'trip');
 });

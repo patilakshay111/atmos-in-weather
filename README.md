@@ -58,7 +58,8 @@ phase-accurate moon — free, no API key, no sign-up.
 - **Compare places** — side-by-side current conditions for your saved places,
   plus a "warmer/cooler than yesterday" pill in the hero
 - **Trip packing planner** — destination + dates → day-by-day weather with a
-  generated packing list
+  generated packing list, plus an AI-written detailed plan in full sentences
+  (Groq, server-side key; rule-based output always shown as fallback)
 - **Live wallpaper feed** — `/api/wallpaper?lat=..&lon=..` redirects to the
   current-condition card; point any auto-refresh wallpaper app at it
 - **Severe-weather alerts** — bell button enables notifications: in-session
@@ -107,11 +108,12 @@ The bell button works in-session out of the box. For background Web Push
 in Vercel (it injects `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN`)
 and set these env vars:
 
-| Variable                                 | Value                                          |
-| ---------------------------------------- | ---------------------------------------------- |
-| `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` | from `npx web-push generate-vapid-keys`        |
-| `VAPID_SUBJECT`                          | optional, e.g. `mailto:you@example.com`        |
-| `CRON_SECRET`                            | optional shared secret for external cron pings |
+| Variable                                 | Value                                               |
+| ---------------------------------------- | --------------------------------------------------- |
+| `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` | from `npx web-push generate-vapid-keys`             |
+| `VAPID_SUBJECT`                          | optional, e.g. `mailto:you@example.com`             |
+| `CRON_SECRET`                            | optional shared secret for external cron pings      |
+| `GROQ_API_KEY`                           | key from console.groq.com (AI trip plans; optional) |
 
 `vercel.json` schedules the daily free-tier cron (`0 6 * * *`); for checks
 every 30 minutes, ping `/api/cron?secret=…` from any free external cron

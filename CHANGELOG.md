@@ -4,6 +4,24 @@ All notable changes to Atmos are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 versioning follows [Semantic Versioning](https://semver.org/).
 
+## [1.5.0] — 2026-12-28
+
+### Added
+
+- AI trip planner: Groq-powered detailed day-by-day plan in full sentences
+  (`api/trip-plan.js`, server-side key; rule-based planner remains the
+  instant fallback when unconfigured)
+- Smart Alerts v2: rain start/stop alerts, per-user morning brief,
+  UV-rise and commute briefs (cron-driven, deduped per user)
+- Live wallpaper feed (`/api/wallpaper`), per-condition share/OG cards (`/s`)
+- Compare places, "warmer than yesterday" pill, click-on-map location picking
+- Wind/pressure unit toggle, English/हिन्दी UI, ⓘ help popovers
+
+### Changed
+
+- Leaflet lazy-loaded on first radar visibility; bundle budget enforced in CI
+- Contrast tokens raised to WCAG AA (axe-verified zero critical/serious)
+
 ## [1.4.3] — 2026-12-28
 
 ### Fixed

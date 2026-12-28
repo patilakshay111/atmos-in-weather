@@ -1622,6 +1622,36 @@ $('savePrefsBtn').onclick = async () => {
 loadPrefsIntoUI();
 
 /* ---------- trip packing planner ---------- */
+function escHtml(s) {
+  return String(s).replace(
+    /[&<>"']/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]
+  );
+}
+async function loadTripAI(meta) {
+  const box = document.getElementById('tripAI');
+  if (!box) return;
+  box.hidden = false;
+  box.innerHTML = '<p class="gaugesub">Writing your detailed plan…</p>';
+  try {
+    const r = await fetch('/api/trip-plan', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(meta)
+    });
+    if (!r.ok) throw new Error('ai unavailable');
+    const data = await r.json();
+    const html = escHtml(data.plan)
+      .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+      .split(/\n{2,}/)
+      .map((p) => `<p>${p.replace(/\n/g, '<br>')}</p>`)
+      .join('');
+    box.innerHTML = '<h3 class="trip-ai-h">Your detailed plan</h3>' + html;
+  } catch (e) {
+    box.hidden = true;
+    box.innerHTML = '';
+  }
+}
 $('tripGenBtn').onclick = async () => {
   const city = $('tripCity').value.trim();
   const from = $('tripFrom').value,
@@ -1687,7 +1717,16 @@ $('tripGenBtn').onclick = async () => {
       cards +
       '</div><div><b style="color:#fff">Pack:</b> ' +
       [...pack].join(' · ') +
-      '</div>';
+      '</div><div id="tripAI" class="trip-ai" hidden></div>';
+    loadTripAI({
+      city: r.name,
+      country: r.country || '',
+      lat: r.latitude,
+      lon: r.longitude,
+      from,
+      to,
+      unit: tSuf()
+    });
   } catch (e) {
     out.textContent = 'Could not plan that trip — try another city, or dates within about two weeks.';
   }
@@ -1733,7 +1772,7 @@ const HELP = {
   },
   trip: {
     title: 'Trip weather & packing',
-    body: 'Type a destination and Trip start/end dates (forecasts run about two weeks ahead), then \u201cPack for this trip\u201d. You get day-by-day weather plus a packing list generated from the conditions: rain gear, warmth layers, sun protection, snow boots, windbreaker.'
+    body: 'Type a destination and Trip start/end dates (forecasts run about two weeks ahead), then \u201cPack for this trip\u201d. You get day-by-day weather, a packing list generated from the conditions (rain gear, warmth layers, sun protection, snow boots, windbreaker), and \u2014 when the AI planner is configured \u2014 a detailed day-by-day plan written in full sentences.'
   }
 };
 let helpReturnFocus = null;
