@@ -83,10 +83,14 @@ test('smart-alert prefs save locally; trip planner renders days', async ({ page 
   await expect(page.locator('#condText')).toHaveText('Clear sky');
   await page.fill('#wakeTime', '06:30');
   await page.click('#setHomeBtn');
+  await page.fill('#workCity', 'Berlin');
+  await page.click('#setWorkSearchBtn');
+  await expect(page.locator('#workName')).toHaveText('Berlin');
   await page.click('#savePrefsBtn');
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('atmos-alert-prefs')));
   expect(saved.wake).toBe('06:30');
   expect(saved.home?.name).toBe('Mumbai');
+  expect(saved.work?.name).toBe('Berlin');
   await page.fill('#tripCity', 'Berlin');
   await page.click('#tripGenBtn');
   await expect(page.locator('.trip-day')).toHaveCount(3);

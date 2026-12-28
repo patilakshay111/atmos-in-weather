@@ -43,7 +43,10 @@ const DICT = {
     'Save preferences': 'प्राथमिकताएँ सहेजें',
     'Trip weather & packing': 'यात्रा मौसम और पैकिंग',
     'Destination city…': 'गंतव्य शहर…',
-    'Pack for this trip': 'इस यात्रा के लिए पैक करें'
+    'Pack for this trip': 'इस यात्रा के लिए पैक करें',
+    'Type a city…': 'शहर लिखें…',
+    Set: 'सेट करें',
+    Clear: 'साफ़ करें'
   }
 };
 
@@ -87,6 +90,10 @@ export function applyI18n() {
   if (search) search.placeholder = t('Search any city on Earth…');
   const tripCity = document.getElementById('tripCity');
   if (tripCity) tripCity.placeholder = t('Destination city…');
+  for (const id of ['homeCity', 'workCity']) {
+    const el = document.getElementById(id);
+    if (el) el.placeholder = t('Type a city…');
+  }
   const sel = document.getElementById('langSel');
   if (sel) sel.value = lang;
 }

@@ -1567,6 +1567,22 @@ function loadPrefsIntoUI() {
     $('tripTo').value = iso(plus3);
   }
 }
+async function setPlaceFromSearch(inputId, apply) {
+  const q = $(inputId).value.trim();
+  if (q.length < 2) return;
+  try {
+    const g = await fetchJSON(
+      'https://geocoding-api.open-meteo.com/v1/search?name=' +
+        encodeURIComponent(q) +
+        '&count=1&language=en&format=json'
+    );
+    const r = g.results?.[0];
+    if (!r) throw new Error('place-not-found');
+    apply({ lat: r.latitude, lon: r.longitude, name: r.name });
+  } catch (e) {
+    toast('Could not find that place — try another city name.', false);
+  }
+}
 $('setHomeBtn').onclick = () => {
   if (!loc) return;
   prefsHome = { lat: loc.lat, lon: loc.lon, name: loc.name };
@@ -1576,6 +1592,26 @@ $('setWorkBtn').onclick = () => {
   if (!loc) return;
   prefsWork = { lat: loc.lat, lon: loc.lon, name: loc.name };
   $('workName').textContent = loc.name;
+};
+$('setHomeSearchBtn').onclick = () =>
+  setPlaceFromSearch('homeCity', (p) => {
+    prefsHome = p;
+    $('homeName').textContent = p.name;
+  });
+$('setWorkSearchBtn').onclick = () =>
+  setPlaceFromSearch('workCity', (p) => {
+    prefsWork = p;
+    $('workName').textContent = p.name;
+  });
+$('clearHomeBtn').onclick = () => {
+  prefsHome = null;
+  $('homeName').textContent = '—';
+  $('homeCity').value = '';
+};
+$('clearWorkBtn').onclick = () => {
+  prefsWork = null;
+  $('workName').textContent = '—';
+  $('workCity').value = '';
 };
 $('savePrefsBtn').onclick = async () => {
   const prefs = readPrefsFromUI();
