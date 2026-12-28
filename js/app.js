@@ -1832,16 +1832,6 @@ async function fetchAuth(path) {
   if (!r || !r.ok) return null;
   return r.json().catch(() => null);
 }
-function loadGsi() {
-  if (window.google?.accounts?.id) return Promise.resolve();
-  return new Promise((resolve, reject) => {
-    const sc = document.createElement('script');
-    sc.src = 'https://accounts.google.com/gsi/client';
-    sc.onload = resolve;
-    sc.onerror = reject;
-    document.head.appendChild(sc);
-  });
-}
 async function initAuth() {
   const stats = await fetchAuth('/api/auth?action=stats');
   if (stats?.total != null) $('userCount').textContent = Number(stats.total).toLocaleString();
@@ -1849,31 +1839,28 @@ async function initAuth() {
   if (me?.user) paintAuth(me.user, stats?.total);
 }
 // Full-page OAuth code flow — reliably clickable everywhere (no popup or
-// overlay iframe): GIS loads on click, Google redirects back to /api/auth.
+// overlay iframe, and no GIS library dependency): navigate straight to
+// Google's authorization endpoint; Google redirects back to /api/auth.
 $('googleBtn').onclick = async () => {
   const cfg = await fetchAuth('/api/auth?action=config');
   if (!cfg?.clientId) {
     toast('Google sign-in is not available yet.', false);
     return;
   }
-  try {
-    await loadGsi();
-  } catch (e) {
-    toast('Could not load Google sign-in. Please try again.', false);
-    return;
-  }
   const state = Array.from(crypto.getRandomValues(new Uint8Array(16)))
     .map((b) => b.toString(16).padStart(2, '0'))
     .join('');
   sessionStorage.setItem('atmos-oauth-state', state);
-  const client = google.accounts.oauth2.initCodeFlow({
+  const params = new URLSearchParams({
     client_id: cfg.clientId,
-    scope: 'openid email profile',
     redirect_uri: location.origin + '/api/auth',
+    response_type: 'code',
+    scope: 'openid email profile',
     state,
-    ux_mode: 'redirect'
+    access_type: 'offline',
+    prompt: 'select_account'
   });
-  client.requestCode();
+  location.href = 'https://accounts.google.com/o/oauth2/v2/auth?' + params;
 };
 $('userChip').onclick = (e) => {
   e.stopPropagation();
