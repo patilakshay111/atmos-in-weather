@@ -118,6 +118,7 @@ and set these env vars:
 | `GROQ_API_KEY`                           | key from console.groq.com (AI trip plans; optional) |
 | `GOOGLE_CLIENT_ID`                       | Google OAuth Web client ID (sign-in; below)         |
 | `AUTH_SECRET`                            | long random string, e.g. `openssl rand -hex 32`     |
+| `GOOGLE_CLIENT_SECRET`                   | OAuth client secret (sign-in code exchange)         |
 
 `vercel.json` schedules the daily free-tier cron (`0 6 * * *`); for checks
 every 30 minutes, ping `/api/cron?secret=…` from any free external cron
@@ -129,8 +130,11 @@ UI falls back to in-session alerts.
 1. Google Cloud Console → **APIs & Services → Credentials → Create OAuth
    client ID (Web application)**
 2. Authorized JavaScript origins: `https://atmos-in-weather.vercel.app`
-   and `http://127.0.0.1:8765` (for local dev)
-3. Set `GOOGLE_CLIENT_ID` + `AUTH_SECRET` in Vercel env, redeploy
+   and `http://127.0.0.1:8765` (for local dev); Authorized redirect URI:
+   `https://atmos-in-weather.vercel.app/api/auth`
+3. Set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` + `AUTH_SECRET` in Vercel
+   env, redeploy. Sign-in uses the OAuth code flow (full-page redirect to
+   `/api/auth`, which exchanges the code with your client secret).
 
 Accounts are stored in the same KV (`users` hash); the footer counter shows
 1,000 + real sign-ups. Without these vars the button politely reports

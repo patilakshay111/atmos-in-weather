@@ -28,6 +28,28 @@ async function totalUsers() {
 
 const publicUser = (u) => ({ name: u.name, email: u.email, picture: u.picture || '' });
 
+async function verifyGoogleToken(token) {
+  const verified = await jwtVerify(token, jwks, {
+    issuer: 'https://accounts.google.com',
+    audience: clientId()
+  });
+  return verified.payload;
+}
+
+async function completeSignIn(payload) {
+  const record = await upsertUser({
+    sub: payload.sub,
+    email: payload.email,
+    name: payload.name || payload.email.split('@')[0],
+    picture: payload.picture || ''
+  });
+  const token = signSession(
+    { sub: record.sub, email: record.email, name: record.name, picture: record.picture },
+    secret()
+  );
+  return { record, token };
+}
+
 export default async function handler(req, res) {
   const url = new URL(req.url, 'http://localhost');
   const action = url.searchParams.get('action') || '';
@@ -38,6 +60,38 @@ export default async function handler(req, res) {
   if (req.method === 'GET' && action === 'stats') {
     res.setHeader('Cache-Control', 'public, max-age=60');
     return res.status(200).json({ total: await totalUsers(), base: BASE_COUNT });
+  }
+  // OAuth redirect callback (GIS code flow): Google returns ?code=…&state=…
+  if (req.method === 'GET' && url.searchParams.get('code')) {
+    const fail = () => {
+      res.writeHead(302, { Location: '/?autherror=1' });
+      return res.end();
+    };
+    const clientSecret = (process.env.GOOGLE_CLIENT_SECRET || '').trim();
+    if (!authConfigured() || !clientSecret) return fail();
+    try {
+      const redirectUri = `https://${req.headers.host || url.host}/api/auth`;
+      const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+          code: url.searchParams.get('code'),
+          client_id: clientId(),
+          client_secret: clientSecret,
+          redirect_uri: redirectUri,
+          grant_type: 'authorization_code'
+        })
+      });
+      if (!tokenRes.ok) return fail();
+      const tokens = await tokenRes.json();
+      const payload = await verifyGoogleToken(tokens.id_token);
+      if (!payload.sub || !payload.email) return fail();
+      const { token } = await completeSignIn(payload);
+      res.writeHead(302, { Location: '/?signedin=1', 'Set-Cookie': sessionCookie(token) });
+      return res.end();
+    } catch (e) {
+      return fail();
+    }
   }
   if (req.method === 'GET') {
     const user = readSession(req);
@@ -63,27 +117,14 @@ export default async function handler(req, res) {
 
   let payload;
   try {
-    const verified = await jwtVerify(body.credential, jwks, {
-      issuer: 'https://accounts.google.com',
-      audience: clientId()
-    });
-    payload = verified.payload;
+    payload = await verifyGoogleToken(body.credential);
   } catch (e) {
     return res.status(401).json({ error: 'invalid credential' });
   }
   if (!payload.sub || !payload.email) return res.status(401).json({ error: 'invalid credential' });
 
   try {
-    const record = await upsertUser({
-      sub: payload.sub,
-      email: payload.email,
-      name: payload.name || payload.email.split('@')[0],
-      picture: payload.picture || ''
-    });
-    const token = signSession(
-      { sub: record.sub, email: record.email, name: record.name, picture: record.picture },
-      secret()
-    );
+    const { record, token } = await completeSignIn(payload);
     res.setHeader('Set-Cookie', sessionCookie(token));
     return res.status(200).json({ user: publicUser(record), total: await totalUsers() });
   } catch (e) {

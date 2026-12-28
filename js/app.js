@@ -1819,7 +1819,6 @@ if (!RM && matchMedia('(pointer:fine)').matches) {
 /* ---------- Google sign-in ---------- */
 function paintAuth(user, total) {
   $('googleBtn').hidden = !!user;
-  $('gisLayer').style.display = user ? 'none' : '';
   $('userChip').hidden = !user;
   if (user) {
     $('userAvatar').src = user.picture || '';
@@ -1843,38 +1842,38 @@ function loadGsi() {
     document.head.appendChild(sc);
   });
 }
-async function onGoogleCredential(resp) {
-  try {
-    const r = await fetch('/api/auth', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ credential: resp.credential })
-    });
-    const data = await r.json().catch(() => null);
-    if (!r.ok || !data?.user) throw new Error('auth failed');
-    paintAuth(data.user, data.total);
-    toast('Welcome, ' + (data.user.name || '').split(' ')[0] + ' — signed in with Google.', false);
-  } catch (e) {
-    toast('Google sign-in did not complete. Please try again.', false);
-  }
-}
 async function initAuth() {
   const stats = await fetchAuth('/api/auth?action=stats');
   if (stats?.total != null) $('userCount').textContent = Number(stats.total).toLocaleString();
   const me = await fetchAuth('/api/auth');
   if (me?.user) paintAuth(me.user, stats?.total);
-  const cfg = await fetchAuth('/api/auth?action=config');
-  if (!cfg?.clientId) return;
-  loadGsi()
-    .then(() => {
-      google.accounts.id.initialize({ client_id: cfg.clientId, callback: onGoogleCredential });
-      google.accounts.id.renderButton($('gisLayer'), { theme: 'outline', size: 'large', width: 220 });
-    })
-    .catch(() => {});
 }
+// Full-page OAuth code flow — reliably clickable everywhere (no popup or
+// overlay iframe): GIS loads on click, Google redirects back to /api/auth.
 $('googleBtn').onclick = async () => {
   const cfg = await fetchAuth('/api/auth?action=config');
-  if (!cfg?.clientId) toast('Google sign-in is not available yet.', false);
+  if (!cfg?.clientId) {
+    toast('Google sign-in is not available yet.', false);
+    return;
+  }
+  try {
+    await loadGsi();
+  } catch (e) {
+    toast('Could not load Google sign-in. Please try again.', false);
+    return;
+  }
+  const state = Array.from(crypto.getRandomValues(new Uint8Array(16)))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+  sessionStorage.setItem('atmos-oauth-state', state);
+  const client = google.accounts.oauth2.initCodeFlow({
+    client_id: cfg.clientId,
+    scope: 'openid email profile',
+    redirect_uri: location.origin + '/api/auth',
+    state,
+    ux_mode: 'redirect'
+  });
+  client.requestCode();
 };
 $('userChip').onclick = (e) => {
   e.stopPropagation();
@@ -1911,6 +1910,16 @@ initAuth();
   }
   paintUnits();
   applyI18n();
+  const bootParams = new URLSearchParams(location.search);
+  if (bootParams.get('signedin') === '1') {
+    sessionStorage.removeItem('atmos-oauth-state');
+    setTimeout(() => toast('Welcome to Atmos — signed in with Google.', false), 600);
+    history.replaceState(null, '', location.pathname);
+  }
+  if (bootParams.get('autherror') === '1') {
+    setTimeout(() => toast('Google sign-in did not complete. Please try again.', false), 600);
+    history.replaceState(null, '', location.pathname);
+  }
   const q = new URLSearchParams(location.search);
   if (q.get('lat') && q.get('lon')) {
     loc = {
