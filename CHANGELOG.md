@@ -12,6 +12,14 @@ versioning follows [Semantic Versioning](https://semver.org/).
   unit/language choices now follow your Google account across devices
   (anonymous use remains browser-local only)
 
+## [1.8.5] — 2026-12-28
+
+### Fixed
+
+- PDF layout polish: stat-chip values no longer sit on the chip border
+  (amber accent moved to the top edge), forecast-table outer border ends
+  exactly at the last row, clear spacing between pack box and next heading
+
 ## [1.8.4] — 2026-12-28
 
 ### Fixed
