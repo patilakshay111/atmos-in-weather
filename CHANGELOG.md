@@ -12,6 +12,19 @@ versioning follows [Semantic Versioning](https://semver.org/).
   unit/language choices now follow your Google account across devices
   (anonymous use remains browser-local only)
 
+## [1.8.6] — 2026-12-28
+
+### Changed
+- PDF redesigned in the premium sample style: full-black cover page with
+  crescent mark and two-tone title, monospace body type, burnt-orange
+  accent, eyebrow + rule section headings, peach "at a glance" and dark
+  "pack" callout boxes, dark-header forecast table, brand footer with
+  page numbers, and PDF metadata (title/author)
+
+### Fixed
+- PDF spacing: callout boxes no longer touch each other or the following
+  heading; all-bold AI lead-in lines now render as proper subheadings
+
 ## [1.8.5] — 2026-12-28
 
 ### Fixed
