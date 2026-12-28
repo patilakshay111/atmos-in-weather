@@ -6,6 +6,7 @@ import { setScene } from './sky.js';
 import { fetchJSON, fetchWeatherAll, fetchCurrent, fetchYesterdayMax, reverseName, ipFallback } from './api.js';
 import { t, applyI18n, setLang } from './i18n.js';
 const $ = (id) => document.getElementById(id);
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 let unit = store.get('atmos-unit', 'C');
 let windUnit = store.get('atmos-wind', 'metric');
@@ -1799,6 +1800,21 @@ $('helpModal').addEventListener('click', (e) => {
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && !$('helpModal').hidden) closeHelp();
 });
+
+/* ---------- 3D pointer tilt (hero cards, fine pointers only) ---------- */
+if (!RM && matchMedia('(pointer:fine)').matches) {
+  document.querySelectorAll('.tilt').forEach((el) => {
+    el.addEventListener('pointermove', (e) => {
+      const r = el.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width - 0.5;
+      const py = (e.clientY - r.top) / r.height - 0.5;
+      el.style.transform = `perspective(1000px) rotateY(${(px * 7).toFixed(2)}deg) rotateX(${(-py * 7).toFixed(2)}deg)`;
+    });
+    el.addEventListener('pointerleave', () => {
+      el.style.transform = '';
+    });
+  });
+}
 
 /* ---------- boot ---------- */
 (async function boot() {

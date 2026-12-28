@@ -60,6 +60,10 @@ svg{display:block}
 .orb-moon svg{width:100%;height:100%}
 .orb-low{width:430px;height:430px;top:26%;right:-8%;background:radial-gradient(circle,rgba(255,170,90,.45),rgba(255,140,80,0) 68%)}
 .orb-dim{opacity:0}
+.orb-sun{animation:sunFloat 9s ease-in-out infinite}
+.orb-moon{animation:moonFloat 11s ease-in-out infinite}
+@keyframes sunFloat{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-16px,12px,0) scale(1.05)}}
+@keyframes moonFloat{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(8px,-10px,0)}}
 
 .clouds{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
 .cloud{position:absolute;background:radial-gradient(ellipse at center,rgba(255,255,255,.85) 0%,rgba(255,255,255,.35) 55%,rgba(255,255,255,0) 72%);border-radius:50%;animation:drift linear infinite;opacity:0;transition:opacity 1.4s ease}
@@ -107,7 +111,11 @@ nav{position:sticky;top:14px;z-index:50;margin:14px auto 0;max-width:1240px;padd
 
 /* ---------- LAYOUT ---------- */
 main{max-width:1240px;margin:0 auto;padding:26px 20px 60px}
-.reveal{opacity:0;transform:translateY(22px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+.reveal{opacity:0;transform:perspective(900px) rotateX(10deg) translateY(26px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+.tilt{transform-style:preserve-3d;will-change:transform;transition:transform .45s var(--ease)}
+.tilt .bigtemp{transform:translateZ(36px)}
+.tilt .condicon{transform:translateZ(24px)}
+.tilt .sunmeta{transform:translateZ(18px)}
 .reveal.in{opacity:1;transform:none}
 .hero{display:grid;grid-template-columns:1.35fr .85fr;gap:20px;align-items:stretch}
 .hero-side{height:100%}
@@ -401,7 +409,7 @@ footer a{color:#fff;font-weight:600}
 <main id="app" style="visibility:hidden">
   <!-- HERO -->
   <section class="hero">
-    <article class="card glass reveal" style="display:flex;flex-direction:column;height:100%" aria-label="Current conditions">
+    <article class="card glass reveal tilt" style="display:flex;flex-direction:column;height:100%" aria-label="Current conditions">
       <div class="locline">
         <span class="locpin" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 22s7-5.1 7-11a7 7 0 1 0-14 0c0 5.9 7 11 7 11Zm0-8.5A2.5 2.5 0 1 1 12 8.5a2.5 2.5 0 0 1 0 5Z"/></svg></span>
         <h1 id="locName">Loading…</h1>
@@ -428,7 +436,7 @@ footer a{color:#fff;font-weight:600}
     </article>
 
     <div class="hero-side" style="display:grid;gap:20px;grid-template-rows:auto 1fr;height:100%">
-      <article class="card glass reveal" style="display:flex;flex-direction:column;height:100%" aria-label="Sunrise and sunset">
+      <article class="card glass reveal tilt" style="display:flex;flex-direction:column;height:100%" aria-label="Sunrise and sunset">
         <div class="cardlabel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="14" r="4"/><path d="M12 6V3M4.9 9.9l-2-2M19.1 9.9l2-2M2 20h20"/></svg>Sun path<button type="button" class="info-btn" data-help="sun" aria-label="About: Sun path"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg></button></div>
         <svg id="sunArc" viewBox="0 0 320 150" style="width:100%;margin-top:8px" role="img" aria-label="Sun position diagram">
           <defs><linearGradient id="arcGrad" x1="0" x2="1"><stop offset="0" stop-color="#FFD36B"/><stop offset="1" stop-color="#FF9A3D"/></linearGradient></defs>
@@ -446,7 +454,7 @@ footer a{color:#fff;font-weight:600}
         <div class="daylen" style="border-top:none;padding-top:6px;margin-top:0"><span>Civil dawn → dusk</span><b id="civilT">—</b></div>
         <div class="daylen" style="border-top:none;padding-top:6px;margin-top:0"><span>Sunshine today</span><b id="sunshineT">—</b></div>
       </article>
-      <article class="card glass reveal insight" aria-label="Smart insight">
+      <article class="card glass reveal insight tilt" aria-label="Smart insight">
         <div class="cardlabel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.8.7 1 1.5 1 2.5h6c0-1 .2-1.8 1-2.5A6 6 0 0 0 12 3Z"/></svg>Atmos insight<button type="button" class="info-btn" data-help="insight" aria-label="About: Atmos insight"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg></button></div>
         <p id="insightText">Reading the sky…</p>
         <span class="tag" id="insightTag">Live analysis</span>
