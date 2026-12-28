@@ -32,7 +32,7 @@ img,svg{max-width:100%}
 main>*,.hero>*,.lower>*,.bento>*,.hero-side>*,.side-stack>*{min-width:0}
 body{font-family:'Inter',system-ui,sans-serif;color:var(--ink);min-height:100vh;overflow-x:hidden;background:#1b3a5c;transition:background 1.4s ease}
 main,footer{text-shadow:0 1px 10px rgba(3,10,24,.45)}
-.scrim{position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(6,16,34,.24),rgba(6,16,34,.40));transition:opacity 1.4s ease}
+.scrim{position:fixed;inset:0;z-index:-2;pointer-events:none;background:linear-gradient(180deg,rgba(6,16,34,.24),rgba(6,16,34,.40));transition:opacity 1.4s ease}
 ::selection{background:rgba(255,255,255,.35)}
 :focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:8px}
 button{font-family:inherit;color:inherit;background:none;border:none;cursor:pointer}
@@ -54,8 +54,8 @@ svg{display:block}
 .sky-thunder{background:linear-gradient(180deg,#1d2b3f 0%,#33465e 50%,#4b6076 100%)}
 .sky-drizzle{background:linear-gradient(180deg,#4a6b88 0%,#6f8fab 55%,#93adc0 100%)}
 
-.orb{position:fixed;z-index:-2;border-radius:50%;filter:blur(2px);pointer-events:none;transition:all 1.6s var(--ease)}
-.orb-sun{width:270px;height:270px;top:-120px;right:5%;opacity:.85;background:radial-gradient(circle,rgba(255,236,170,.95) 0%,rgba(255,200,80,.5) 34%,rgba(255,180,60,0) 70%)}
+.orb{position:fixed;z-index:-1;border-radius:50%;filter:blur(2px);pointer-events:none;transition:all 1.6s var(--ease)}
+.orb-sun{width:310px;height:310px;top:-130px;right:5%;opacity:1;background:radial-gradient(circle,rgba(255,246,200,1) 0%,rgba(255,214,110,.75) 30%,rgba(255,180,60,.28) 58%,rgba(255,180,60,0) 74%)}
 .orb-moon{width:86px;height:86px;top:118px;right:14px;background:none;filter:drop-shadow(0 0 18px rgba(200,220,255,.45))}
 .orb-moon svg{width:100%;height:100%}
 .orb-low{width:430px;height:430px;top:26%;right:-8%;background:radial-gradient(circle,rgba(255,170,90,.45),rgba(255,140,80,0) 68%)}
@@ -421,6 +421,7 @@ footer a{color:#fff;font-weight:600}
       </div>
       <div class="clockrow">
         <span class="livedot" aria-hidden="true"></span>
+        <span style="font-weight:700;color:#fff">Local time</span>
         <span id="localClock">—</span><span aria-hidden="true">·</span>
         <span id="updatedAt">Updating…</span>
       </div>
@@ -434,7 +435,7 @@ footer a{color:#fff;font-weight:600}
           <path d="M16 132 A144 118 0 0 1 304 132" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="2" stroke-dasharray="5 7"/>
           <path id="arcDone" d="" fill="none" stroke="url(#arcGrad)" stroke-width="3.5" stroke-linecap="round"/>
           <line x1="4" y1="132" x2="316" y2="132" stroke="rgba(255,255,255,.3)" stroke-width="1.5"/>
-          <g id="sunDot"><circle r="17" fill="rgba(255,200,80,.35)"/><circle r="9" fill="#FFC24B" stroke="#fff" stroke-width="2.5"/></g>
+          <g id="sunDot"><circle r="21" fill="rgba(255,200,80,.5)"/><circle r="10" fill="#FFC24B" stroke="#fff" stroke-width="2.5"/></g>
         </svg>
         <div class="sunmeta">
           <div><span>Sunrise</span><b id="sunriseT">—</b></div>

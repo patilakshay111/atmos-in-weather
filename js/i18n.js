@@ -45,6 +45,7 @@ const DICT = {
     'Destination city…': 'गंतव्य शहर…',
     'Pack for this trip': 'इस यात्रा के लिए पैक करें',
     'Type a city…': 'शहर लिखें…',
+    'Local time': 'स्थानीय समय',
     Set: 'सेट करें',
     Clear: 'साफ़ करें'
   }

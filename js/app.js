@@ -172,7 +172,7 @@ function updateClock() {
   const tick = () => {
     const s = localFromTZ();
     $('localClock').textContent =
-      s.ts.toLocaleDateString([], { weekday: 'long' }) +
+      s.ts.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' }) +
       ' · ' +
       s.ts.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' });
   };
