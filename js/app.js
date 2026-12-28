@@ -1816,6 +1816,89 @@ if (!RM && matchMedia('(pointer:fine)').matches) {
   });
 }
 
+/* ---------- Google sign-in ---------- */
+function paintAuth(user, total) {
+  $('googleBtn').hidden = !!user;
+  $('gisLayer').style.display = user ? 'none' : '';
+  $('userChip').hidden = !user;
+  if (user) {
+    $('userAvatar').src = user.picture || '';
+    $('userName').textContent = (user.name || '').split(' ')[0];
+    $('userEmail').textContent = user.email || '';
+  }
+  if (total != null) $('userCount').textContent = Number(total).toLocaleString();
+}
+async function fetchAuth(path) {
+  const r = await fetch(path).catch(() => null);
+  if (!r || !r.ok) return null;
+  return r.json().catch(() => null);
+}
+function loadGsi() {
+  if (window.google?.accounts?.id) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const sc = document.createElement('script');
+    sc.src = 'https://accounts.google.com/gsi/client';
+    sc.onload = resolve;
+    sc.onerror = reject;
+    document.head.appendChild(sc);
+  });
+}
+async function onGoogleCredential(resp) {
+  try {
+    const r = await fetch('/api/auth', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ credential: resp.credential })
+    });
+    const data = await r.json().catch(() => null);
+    if (!r.ok || !data?.user) throw new Error('auth failed');
+    paintAuth(data.user, data.total);
+    toast('Welcome, ' + (data.user.name || '').split(' ')[0] + ' — signed in with Google.', false);
+  } catch (e) {
+    toast('Google sign-in did not complete. Please try again.', false);
+  }
+}
+async function initAuth() {
+  const stats = await fetchAuth('/api/auth?action=stats');
+  if (stats?.total != null) $('userCount').textContent = Number(stats.total).toLocaleString();
+  const me = await fetchAuth('/api/auth');
+  if (me?.user) paintAuth(me.user, stats?.total);
+  const cfg = await fetchAuth('/api/auth?action=config');
+  if (!cfg?.clientId) return;
+  loadGsi()
+    .then(() => {
+      google.accounts.id.initialize({ client_id: cfg.clientId, callback: onGoogleCredential });
+      google.accounts.id.renderButton($('gisLayer'), { theme: 'outline', size: 'large', width: 220 });
+    })
+    .catch(() => {});
+}
+$('googleBtn').onclick = async () => {
+  const cfg = await fetchAuth('/api/auth?action=config');
+  if (!cfg?.clientId) toast('Google sign-in is not available yet.', false);
+};
+$('userChip').onclick = (e) => {
+  e.stopPropagation();
+  const m = $('userMenu');
+  m.hidden = !m.hidden;
+  $('userChip').setAttribute('aria-expanded', String(!m.hidden));
+};
+document.addEventListener('click', (e) => {
+  if (!$('authWrap').contains(e.target)) $('userMenu').hidden = true;
+});
+$('signOutBtn').onclick = async () => {
+  try {
+    await fetch('/api/auth', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ logout: true })
+    });
+  } catch (e) {}
+  $('userMenu').hidden = true;
+  paintAuth(null, undefined);
+  toast('Signed out.', false);
+};
+initAuth();
+
 /* ---------- boot ---------- */
 (async function boot() {
   /* first-run auto units from locale: US/Liberia/Myanmar use °F & mph */

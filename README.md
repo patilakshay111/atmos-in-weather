@@ -62,6 +62,8 @@ phase-accurate moon — free, no API key, no sign-up.
   (Groq, server-side key; rule-based output always shown as fallback)
 - **Live wallpaper feed** — `/api/wallpaper?lat=..&lon=..` redirects to the
   current-condition card; point any auto-refresh wallpaper app at it
+- **Google sign-in** — “Continue with Google” (server-verified, session
+  cookie); the footer counter shows signed-up users (1,000 base + accounts)
 - **Severe-weather alerts** — bell button enables notifications: in-session
   always, and true Web Push (even with Atmos closed) when the optional
   serverless push backend is configured (see below)
@@ -114,11 +116,25 @@ and set these env vars:
 | `VAPID_SUBJECT`                          | optional, e.g. `mailto:you@example.com`             |
 | `CRON_SECRET`                            | optional shared secret for external cron pings      |
 | `GROQ_API_KEY`                           | key from console.groq.com (AI trip plans; optional) |
+| `GOOGLE_CLIENT_ID`                       | Google OAuth Web client ID (sign-in; below)         |
+| `AUTH_SECRET`                            | long random string, e.g. `openssl rand -hex 32`     |
 
 `vercel.json` schedules the daily free-tier cron (`0 6 * * *`); for checks
 every 30 minutes, ping `/api/cron?secret=…` from any free external cron
-service instead. Until configured, `/api/push-public.js` returns 503 and the
+service instead. Until configured, the push endpoints return 503 and the
 UI falls back to in-session alerts.
+
+### Optional: Google sign-in
+
+1. Google Cloud Console → **APIs & Services → Credentials → Create OAuth
+   client ID (Web application)**
+2. Authorized JavaScript origins: `https://atmos-in-weather.vercel.app`
+   and `http://127.0.0.1:8765` (for local dev)
+3. Set `GOOGLE_CLIENT_ID` + `AUTH_SECRET` in Vercel env, redeploy
+
+Accounts are stored in the same KV (`users` hash); the footer counter shows
+1,000 + real sign-ups. Without these vars the button politely reports
+sign-in as unavailable.
 
 ## Project structure
 

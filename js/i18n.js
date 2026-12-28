@@ -46,6 +46,9 @@ const DICT = {
     'Pack for this trip': 'इस यात्रा के लिए पैक करें',
     'Type a city…': 'शहर लिखें…',
     'Local time': 'स्थानीय समय',
+    'Continue with Google': 'Google से जारी रखें',
+    'signed up': 'साइन अप',
+    'Sign out': 'साइन आउट',
     Set: 'सेट करें',
     Clear: 'साफ़ करें'
   }

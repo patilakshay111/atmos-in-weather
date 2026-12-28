@@ -4,6 +4,15 @@ All notable changes to Atmos are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 versioning follows [Semantic Versioning](https://semver.org/).
 
+## [1.6.0] — 2026-12-28
+
+### Added
+
+- Google sign-in (“Continue with Google”): GIS button, server-verified ID
+  tokens (JWKS), HS256 session cookie, accounts in Upstash (`users` hash)
+- Signed-up counter in the footer (1,000 base + real accounts), user chip
+  with avatar/name and sign-out menu
+
 ## [1.5.0] — 2026-12-28
 
 ### Added

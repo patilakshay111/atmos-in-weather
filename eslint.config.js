@@ -21,6 +21,7 @@ const browserGlobals = {
   URLSearchParams: 'readonly',
   Notification: 'readonly',
   L: 'readonly',
+  google: 'readonly',
   Event: 'readonly',
   innerWidth: 'readonly',
   innerHeight: 'readonly',
@@ -67,7 +68,8 @@ export default defineConfig([
         URL: 'readonly',
         URLSearchParams: 'readonly',
         fetch: 'readonly',
-        Response: 'readonly'
+        Response: 'readonly',
+        Buffer: 'readonly'
       }
     },
     rules: {

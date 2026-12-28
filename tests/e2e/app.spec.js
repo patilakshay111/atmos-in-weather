@@ -15,6 +15,18 @@ async function mockApis(page, forecastFixture) {
     r.fulfill(json('{"results":[{"name":"Berlin","latitude":52.52,"longitude":13.41,"country":"Germany"}]}'))
   );
   await page.route('**://api.open-meteo.com/**', (r) => r.fulfill(json(forecastFixture)));
+  await page.route('**/api/auth**', (r) => {
+    const u = r.request().url();
+    if (u.includes('action=config')) return r.fulfill(json('{"clientId":"test-client-id"}'));
+    if (u.includes('action=stats')) return r.fulfill(json('{"total":1001,"base":1000}'));
+    if (r.request().method() === 'POST') return r.fulfill(json('{"ok":true}'));
+    return r.fulfill({
+      status: 401,
+      contentType: 'application/json',
+      headers: { 'Access-Control-Allow-Origin': '*' },
+      body: '{"error":"not signed in"}'
+    });
+  });
   await page.route('**/api/trip-plan', (r) =>
     r.fulfill(
       json(
@@ -96,6 +108,14 @@ test('help popover opens from info button and closes', async ({ page }) => {
   await expect(page.locator('#helpBody')).toContainText('Click anywhere');
   await page.click('#helpClose');
   await expect(page.locator('#helpModal')).toBeHidden();
+});
+
+test('google button and signed-up counter render', async ({ page }) => {
+  await mockApis(page, fixture('night'));
+  await page.goto('/?lat=19.076&lon=72.8777&name=Mumbai');
+  await expect(page.locator('#condText')).toHaveText('Clear sky');
+  await expect(page.locator('#googleBtn')).toBeVisible();
+  await expect(page.locator('#userCount')).toHaveText('1,001');
 });
 
 test('smart-alert prefs save locally; trip planner renders days', async ({ page }) => {
