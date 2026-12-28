@@ -320,6 +320,10 @@ footer a{color:#fff;font-weight:600}
 .modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;flex-wrap:wrap}
 .modal-danger{background:rgba(185,28,28,.85);border-color:rgba(252,165,165,.6);color:#fff}
 .modal-danger:hover{background:rgba(220,38,38,.9)}
+.info-btn{width:28px;height:28px;flex:none;border-radius:50%;display:inline-grid;place-items:center;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);color:var(--ink2);transition:.2s;margin-left:auto}
+.info-btn:hover{background:rgba(255,255,255,.28);color:#fff}
+.info-btn svg{width:16px;height:16px}
+@media(max-width:680px){.info-btn{width:36px;height:36px}}
 @media(max-width:680px){
   .trip-controls{grid-template-columns:1fr 1fr}
   .trip-controls .field-wide{grid-column:1/-1}
@@ -420,7 +424,7 @@ footer a{color:#fff;font-weight:600}
 
     <div class="hero-side" style="display:grid;gap:20px;grid-template-rows:auto 1fr;height:100%">
       <article class="card glass reveal" style="display:flex;flex-direction:column;height:100%" aria-label="Sunrise and sunset">
-        <div class="cardlabel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="14" r="4"/><path d="M12 6V3M4.9 9.9l-2-2M19.1 9.9l2-2M2 20h20"/></svg>Sun path</div>
+        <div class="cardlabel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="14" r="4"/><path d="M12 6V3M4.9 9.9l-2-2M19.1 9.9l2-2M2 20h20"/></svg>Sun path<button type="button" class="info-btn" data-help="sun" aria-label="About: Sun path"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg></button></div>
         <svg id="sunArc" viewBox="0 0 320 150" style="width:100%;margin-top:8px" role="img" aria-label="Sun position diagram">
           <defs><linearGradient id="arcGrad" x1="0" x2="1"><stop offset="0" stop-color="#FFD36B"/><stop offset="1" stop-color="#FF9A3D"/></linearGradient></defs>
           <path d="M16 132 A144 118 0 0 1 304 132" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="2" stroke-dasharray="5 7"/>
@@ -438,7 +442,7 @@ footer a{color:#fff;font-weight:600}
         <div class="daylen" style="border-top:none;padding-top:6px;margin-top:0"><span>Sunshine today</span><b id="sunshineT">—</b></div>
       </article>
       <article class="card glass reveal insight" aria-label="Smart insight">
-        <div class="cardlabel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.8.7 1 1.5 1 2.5h6c0-1 .2-1.8 1-2.5A6 6 0 0 0 12 3Z"/></svg>Atmos insight</div>
+        <div class="cardlabel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.8.7 1 1.5 1 2.5h6c0-1 .2-1.8 1-2.5A6 6 0 0 0 12 3Z"/></svg>Atmos insight<button type="button" class="info-btn" data-help="insight" aria-label="About: Atmos insight"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg></button></div>
         <p id="insightText">Reading the sky…</p>
         <span class="tag" id="insightTag">Live analysis</span>
       </article>
@@ -449,7 +453,7 @@ footer a{color:#fff;font-weight:600}
   <section class="card glass section reveal" aria-label="Hourly forecast">
     <div class="hourshead">
       <div>
-        <div class="cardlabel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 17c3-6 6-9 9-9s6 3 9 9"/><path d="M3 21h18"/><circle cx="12" cy="8" r="1.6" fill="currentColor"/></svg>Next 24 hours</div>
+        <div class="cardlabel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 17c3-6 6-9 9-9s6 3 9 9"/><path d="M3 21h18"/><circle cx="12" cy="8" r="1.6" fill="currentColor"/></svg>Next 24 hours<button type="button" class="info-btn" data-help="hourly" aria-label="About: Next 24 hours"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg></button></div>
         <p class="inspector" id="inspector" style="margin-top:8px">Hover or tap a point for details</p>
       </div>
       <div class="legend" aria-hidden="true">
@@ -465,7 +469,7 @@ footer a{color:#fff;font-weight:600}
   <section class="card glass section reveal" id="radarCard" aria-label="Rain radar">
     <div class="hourshead">
       <div>
-        <div class="cardlabel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4.9 19.1a10 10 0 0 1 0-14.2M7.8 16.2a6 6 0 0 1 0-8.4M16.2 16.2a6 6 0 0 0 0-8.4M19.1 19.1a10 10 0 0 0 0-14.2"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></svg>Rain radar</div>
+        <div class="cardlabel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4.9 19.1a10 10 0 0 1 0-14.2M7.8 16.2a6 6 0 0 1 0-8.4M16.2 16.2a6 6 0 0 0 0-8.4M19.1 19.1a10 10 0 0 0 0-14.2"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></svg>Rain radar<button type="button" class="info-btn" data-help="radar" aria-label="About: Rain radar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg></button></div>
         <p class="inspector" id="radarTime" style="margin-top:8px">Live precipitation map · RainViewer</p>
       </div>
       <button class="navbtn on" id="radarPlay" aria-label="Pause radar animation" aria-pressed="true">
@@ -478,13 +482,13 @@ footer a{color:#fff;font-weight:600}
   <!-- DAILY + AQI -->
   <section class="lower">
     <article class="card glass reveal" style="display:flex;flex-direction:column;height:100%" aria-label="7 day forecast">
-      <div class="cardlabel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>7-day outlook</div>
+      <div class="cardlabel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>7-day outlook<button type="button" class="info-btn" data-help="daily" aria-label="About: 7-day outlook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg></button></div>
       <p class="gaugesub" id="dailyHint" style="margin-top:6px">Tap a day for details</p>
       <div id="dailyList" style="margin-top:10px;flex:1;display:flex;flex-direction:column;justify-content:space-between"></div>
     </article>
     <div class="side-stack" style="display:grid;gap:20px;grid-template-rows:auto 1fr;height:100%">
       <article class="card glass reveal" id="aqiCard" aria-label="Air quality">
-        <div class="cardlabel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 8h9a3 3 0 1 0-3-3M2 12h13a3 3 0 1 1-3 3M3 16h6a2.5 2.5 0 1 1-2.5 2.5"/></svg>Air quality · US AQI</div>
+        <div class="cardlabel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 8h9a3 3 0 1 0-3-3M2 12h13a3 3 0 1 1-3 3M3 16h6a2.5 2.5 0 1 1-2.5 2.5"/></svg>Air quality · US AQI<button type="button" class="info-btn" data-help="aqi" aria-label="About: Air quality · US AQI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg></button></div>
         <div style="display:flex;align-items:baseline;gap:12px;margin-top:12px">
           <span class="gaugeval" id="aqiVal" style="margin:0">—</span>
           <span id="aqiCat" style="font-weight:700;font-size:16px">—</span>
@@ -494,7 +498,7 @@ footer a{color:#fff;font-weight:600}
         <div class="bars" id="aqiBars"></div>
       </article>
       <article class="card glass reveal" aria-label="Best time to be outdoors">
-        <div class="cardlabel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21.2l7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg>Today, outdoors</div>
+        <div class="cardlabel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21.2l7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg>Today, outdoors<button type="button" class="info-btn" data-help="outdoors" aria-label="About: Today, outdoors"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg></button></div>
         <div class="activities" id="activities"></div>
         <p class="gaugesub" id="activitiesNote" style="margin-top:12px"></p>
       </article>
@@ -503,13 +507,13 @@ footer a{color:#fff;font-weight:600}
 
   <!-- COMPARE PLACES -->
   <section class="card glass section reveal" id="compareCard" style="display:none" aria-label="Compare places">
-    <div class="cardlabel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg>Compare places</div>
+    <div class="cardlabel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg>Compare places<button type="button" class="info-btn" data-help="compare" aria-label="About: Compare places"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg></button></div>
     <div class="compare-grid" id="compareGrid" style="margin-top:14px"></div>
   </section>
 
   <!-- SMART ALERTS PREFERENCES -->
   <section class="card glass section reveal" id="alertsCard" aria-label="Smart alerts preferences">
-    <div class="cardlabel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>Smart alerts</div>
+    <div class="cardlabel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>Smart alerts<button type="button" class="info-btn" data-help="alerts" aria-label="About: Smart alerts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg></button></div>
     <p class="gaugesub" style="margin-top:8px">Rain start/stop alerts, a morning brief, UV warnings and a commute brief — sent by push when severe or changing weather is coming. Enable notifications with the bell above.</p>
     <div class="prefs-grid">
       <label class="pref-row"><input type="checkbox" id="prefRain" checked> Rain start/stop alerts</label>
@@ -525,7 +529,7 @@ footer a{color:#fff;font-weight:600}
 
   <!-- TRIP PLANNER -->
   <section class="card glass section reveal" id="tripCard" aria-label="Trip weather and packing planner">
-    <div class="cardlabel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg>Trip weather &amp; packing</div>
+    <div class="cardlabel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg>Trip weather &amp; packing<button type="button" class="info-btn" data-help="trip" aria-label="About: Trip weather and packing"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg></button></div>
     <div class="trip-controls">
       <label class="field field-wide"><span>Destination</span><input id="tripCity" class="txt-input" type="text" placeholder="Destination city…" aria-label="Destination city"></label>
       <label class="field"><span>Start date</span><input id="tripFrom" class="time-input" type="date" aria-label="Trip start date"></label>
@@ -611,6 +615,16 @@ footer a{color:#fff;font-weight:600}
     <div class="modal-actions">
       <button class="navbtn" id="offCancel">Stay on</button>
       <button class="navbtn modal-danger" id="offConfirm">Turn off alerts</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="helpModal" hidden>
+  <div class="modal glass" role="dialog" aria-modal="true" aria-labelledby="helpTitle" aria-describedby="helpBody">
+    <h2 id="helpTitle">Help</h2>
+    <p id="helpBody"></p>
+    <div class="modal-actions">
+      <button class="navbtn" id="helpClose">Got it</button>
     </div>
   </div>
 </div>

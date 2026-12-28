@@ -1693,6 +1693,74 @@ $('tripGenBtn').onclick = async () => {
   }
 };
 
+/* ---------- feature help (ⓘ buttons) ---------- */
+const HELP = {
+  sun: {
+    title: 'Sun path',
+    body: 'The arc tracks the sun at this location today: sunrise, sunset, daylight length, civil dawn/dusk (when the sun is 6° below the horizon — bright enough for outdoor activity) and total sunshine hours. The dot is where the sun is right now; after sunset it rests below the horizon.'
+  },
+  insight: {
+    title: 'Atmos insight',
+    body: 'A plain-language summary generated from the live conditions: whether to carry an umbrella, heat or cold precautions, fog driving advice, or tonight\u2019s stargazing outlook. It updates on every refresh.'
+  },
+  hourly: {
+    title: 'Next 24 hours',
+    body: 'Hover, tap, or tab to any point on the curve for exact values (temperature, condition, rain chance, humidity, UV). The tiles below mirror the chart and scroll sideways. Use \u201c/\u201d to jump to search.'
+  },
+  radar: {
+    title: 'Rain radar',
+    body: 'Animated precipitation map (past frames looping to the near-future nowcast). Pause/Animate toggles playback. Click anywhere on the map to load that exact spot\u2019s weather. Scrolling the page over the map still works; use the + / \u2212 buttons to zoom.'
+  },
+  daily: {
+    title: '7-day outlook',
+    body: 'Each row shows the day, condition, rain chance and the temperature range bar (positioned against the week\u2019s coldest/warmest values). Tap a day to expand sunrise/sunset, peak UV, rain total and max wind.'
+  },
+  aqi: {
+    title: 'Air quality (US AQI)',
+    body: 'US Air Quality Index for this location, with PM2.5, PM10, NO\u2082 and CO levels. Category colors run green \u2192 yellow \u2192 orange \u2192 red \u2192 purple; the advice line tells sensitive groups and outdoor exercisers what to do.'
+  },
+  outdoors: {
+    title: 'Today, outdoors',
+    body: 'Live verdicts for running, cycling, general outdoor time and stargazing, computed from right now\u2019s temperature, rain, lightning, wind, UV and air quality \u2014 including why (e.g. \u201cLightning risk\u201d, \u201cPoor air \u2014 shorten\u201d).'
+  },
+  compare: {
+    title: 'Compare places',
+    body: 'Side-by-side current conditions for up to four places: the place you are viewing plus your saved (\u2605) and recent searches. Tap any card to switch to it. Star a place in the hero to pin it here permanently.'
+  },
+  alerts: {
+    title: 'Smart alerts',
+    body: 'Enable notifications with the bell icon in the top bar, then set your preferences: rain start/stop alerts, a morning brief at your wake time, UV-rise warnings, and a commute brief (set Home + Work and a leave time). Background push works when the server is configured; otherwise alerts fire in-session. Tap the bell again anytime to turn them off (with confirmation).'
+  },
+  trip: {
+    title: 'Trip weather & packing',
+    body: 'Type a destination and Trip start/end dates (forecasts run about two weeks ahead), then \u201cPack for this trip\u201d. You get day-by-day weather plus a packing list generated from the conditions: rain gear, warmth layers, sun protection, snow boots, windbreaker.'
+  }
+};
+let helpReturnFocus = null;
+function openHelp(key) {
+  const h = HELP[key];
+  if (!h) return;
+  helpReturnFocus = document.activeElement;
+  $('helpTitle').textContent = h.title;
+  $('helpBody').textContent = h.body;
+  $('helpModal').hidden = false;
+  $('helpClose').focus();
+}
+function closeHelp() {
+  $('helpModal').hidden = true;
+  if (helpReturnFocus) helpReturnFocus.focus();
+}
+document.querySelectorAll('[data-help]').forEach((btn) => {
+  btn.addEventListener('click', () => openHelp(btn.dataset.help));
+});
+$('helpClose').onclick = closeHelp;
+$('helpModal').addEventListener('click', (e) => {
+  if (e.target === $('helpModal')) closeHelp();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !$('helpModal').hidden) closeHelp();
+});
+
 /* ---------- boot ---------- */
 (async function boot() {
   /* first-run auto units from locale: US/Liberia/Myanmar use °F & mph */

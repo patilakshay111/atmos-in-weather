@@ -77,6 +77,18 @@ test('a11y: no critical/serious axe violations (night scene)', async ({ page }) 
   expect(blocking.map((v) => v.id)).toEqual([]);
 });
 
+test('help popover opens from info button and closes', async ({ page }) => {
+  await mockApis(page, fixture('night'));
+  await page.goto('/?lat=19.076&lon=72.8777&name=Mumbai');
+  await expect(page.locator('#condText')).toHaveText('Clear sky');
+  await page.locator('[data-help="radar"]').click();
+  await expect(page.locator('#helpModal')).toBeVisible();
+  await expect(page.locator('#helpTitle')).toHaveText('Rain radar');
+  await expect(page.locator('#helpBody')).toContainText('Click anywhere');
+  await page.click('#helpClose');
+  await expect(page.locator('#helpModal')).toBeHidden();
+});
+
 test('smart-alert prefs save locally; trip planner renders days', async ({ page }) => {
   await mockApis(page, fixture('night'));
   await page.goto('/?lat=19.076&lon=72.8777&name=Mumbai');
