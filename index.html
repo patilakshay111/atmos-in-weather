@@ -373,9 +373,10 @@ footer a{color:#fff;font-weight:600}
 .info-btn svg{width:16px;height:16px}
 @media(max-width:680px){.info-btn{width:36px;height:36px}}
 @media(max-width:680px){
-  .trip-controls{grid-template-columns:1fr 1fr}
-  .trip-controls .field-wide{grid-column:1/-1}
-  #tripGenBtn{grid-column:1/-1;justify-content:center}
+  .trip-controls{grid-template-columns:1fr}
+  .trip-controls .field{min-width:0}
+  .trip-controls .time-input{min-width:0;width:100%}
+  #tripGenBtn{justify-content:center}
   .pref-row .field{flex:1}
 }
 .txt-input{flex:1;min-width:180px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:12px;padding:10px 14px;font:500 14px 'Inter',sans-serif}
