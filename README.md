@@ -60,7 +60,8 @@ phase-accurate moon — free, no API key, no sign-up.
 - **Trip packing planner** — destination + dates → day-by-day weather with a
   generated packing list, plus an AI-written detailed plan in structured
   Markdown (Groq, server-side key; rule-based output always shown as
-  fallback) and a **Download / Print PDF** export that prints just the report
+  fallback) and a **Download PDF** button — a server-generated PDF
+  (pdfmake) of just the report, with browser print as fallback
 - **Live wallpaper feed** — `/api/wallpaper?lat=..&lon=..` redirects to the
   current-condition card; point any auto-refresh wallpaper app at it
 - **Google sign-in** — “Continue with Google” (server-verified, session

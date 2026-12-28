@@ -37,6 +37,13 @@ async function mockApis(page, forecastFixture) {
       )
     )
   );
+  await page.route('**/api/trip-pdf', (r) =>
+    r.fulfill({
+      contentType: 'application/pdf',
+      headers: { 'Content-Disposition': 'attachment; filename="atmos-trip-berlin.pdf"' },
+      body: '%PDF-1.4 fake'
+    })
+  );
 }
 
 const skyClass = (page) => page.evaluate(() => document.getElementById('sky').className);
@@ -143,5 +150,7 @@ test('smart-alert prefs save locally; trip planner renders days', async ({ page 
   await expect(page.locator('#tripAI h2')).toContainText('Day 1 in Berlin');
   await expect(page.locator('#tripAI li').first()).toContainText('Pack layers for cool mornings');
   await expect(page.locator('.print-btn')).toBeVisible();
+  const [download] = await Promise.all([page.waitForEvent('download'), page.locator('.print-btn').click()]);
+  expect(download.suggestedFilename()).toBe('atmos-trip-berlin.pdf');
   await shot(page, 'trip');
 });

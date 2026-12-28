@@ -12,6 +12,13 @@ versioning follows [Semantic Versioning](https://semver.org/).
   unit/language choices now follow your Google account across devices
   (anonymous use remains browser-local only)
 
+## [1.8.0] — 2026-12-28
+
+### Added
+
+- Server-generated trip PDF download (`/api/trip-pdf`, pdfmake): valid
+  PDF of the full report on every browser, print dialog as fallback
+
 ## [1.7.0] — 2026-12-28
 
 ### Added

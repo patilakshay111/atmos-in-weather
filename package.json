@@ -1,6 +1,6 @@
 {
   "name": "atmos-in-weather",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "description": "Atmos — a living-sky weather website (Open-Meteo, no API key).",
   "type": "module",
   "license": "SEE LICENSE IN LICENSE",
@@ -9,7 +9,7 @@
     "lint": "eslint js api lib tests sw.js scripts playwright.config.js eslint.config.js",
     "format": "prettier --write \"js/**/*.js\" \"api/**/*.js\" \"lib/**/*.js\" \"tests/**/*.js\" \"scripts/**/*.mjs\" \"*.json\" \"*.js\" \".github/**/*.yml\" \"*.md\"",
     "format:check": "prettier --check \"js/**/*.js\" \"api/**/*.js\" \"lib/**/*.js\" \"tests/**/*.js\" \"scripts/**/*.mjs\" \"*.json\" \"*.js\" \".github/**/*.yml\"",
-    "test": "node --test tests/unit/moon.test.js tests/unit/utils.test.js tests/unit/weather-codes.test.js tests/unit/alerts.test.js tests/unit/trip-prompt.test.js tests/unit/auth.test.js",
+    "test": "node --test tests/unit/moon.test.js tests/unit/utils.test.js tests/unit/weather-codes.test.js tests/unit/alerts.test.js tests/unit/trip-prompt.test.js tests/unit/auth.test.js tests/unit/pdf-plan.test.js",
     "test:e2e": "playwright test",
     "budget": "node scripts/budget.mjs",
     "typecheck": "tsc -p tsconfig.json"
@@ -27,6 +27,7 @@
   },
   "dependencies": {
     "jose": "^6.3.1",
+    "pdfmake": "^0.3.16",
     "web-push": "^4.0.0"
   }
 }

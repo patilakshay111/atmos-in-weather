@@ -1681,6 +1681,44 @@ function renderTripMd(md) {
   closeList();
   return html;
 }
+let lastTripData = null,
+  lastTripPlan = '';
+async function downloadTripPdf(btn) {
+  if (!lastTripData) {
+    window.print();
+    return;
+  }
+  const old = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'Preparing PDF…';
+  try {
+    const r = await fetch('/api/trip-pdf', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...lastTripData, plan: lastTripPlan })
+    });
+    if (!r.ok) throw new Error('pdf failed');
+    const blob = await r.blob();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download =
+      'atmos-trip-' +
+      ((lastTripData.city || 'trip')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '') || 'trip') +
+      '.pdf';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  } catch (e) {
+    window.print();
+  } finally {
+    btn.disabled = false;
+    btn.textContent = old;
+  }
+}
 async function loadTripAI(meta) {
   const box = document.getElementById('tripAI');
   if (!box) return;
@@ -1695,6 +1733,7 @@ async function loadTripAI(meta) {
     if (!r.ok) throw new Error('ai unavailable');
     const data = await r.json();
     const html = renderTripMd(data.plan);
+    lastTripPlan = data.plan;
     box.innerHTML = '<h3 class="trip-ai-h">Your detailed plan</h3>' + html;
   } catch (e) {
     box.hidden = true;
@@ -1824,6 +1863,7 @@ $('tripGenBtn').onclick = async () => {
         `&start_date=${from}&end_date=${to}&timezone=auto`
     );
     const pack = new Set();
+    const tripDaysArr = [];
     let cards = '';
     d.daily.time.forEach((isoDay, i) => {
       const code = d.daily.weather_code[i];
@@ -1852,6 +1892,7 @@ $('tripGenBtn').onclick = async () => {
         '% · wind ' +
         wi +
         ' km/h</div></div>';
+      tripDaysArr.push({ date: isoDay, label: CODE_LABEL[code] || '', hi, lo, rainProb: pp, windKmh: wi });
       if (pp >= 40 || [61, 63, 65, 80, 81, 82, 95].includes(code)) pack.add('Umbrella / rain jacket');
       if (hi >= 30) pack.add('Light breathable clothes + sunscreen');
       if (lo <= 5) pack.add('Warm insulated layers');
@@ -1866,7 +1907,17 @@ $('tripGenBtn').onclick = async () => {
       '</div><div><b style="color:#fff">Pack:</b> ' +
       [...pack].join(' · ') +
       '</div><div id="tripAI" class="trip-ai" hidden></div><div class="print-toolbar"><button type="button" class="navbtn print-btn">Download / Print PDF</button></div>';
-    out.querySelector('.print-btn').onclick = () => window.print();
+    out.querySelector('.print-btn').onclick = (e) => downloadTripPdf(e.target.closest('.print-btn'));
+    lastTripData = {
+      city: r.name,
+      country: r.country || '',
+      from,
+      to,
+      unit: tSuf(),
+      days: tripDaysArr,
+      pack: [...pack]
+    };
+    lastTripPlan = '';
     loadTripAI({
       city: r.name,
       country: r.country || '',
