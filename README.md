@@ -15,7 +15,7 @@ sun, moon and weather effects change with the real conditions at the place
 you are viewing — clear day, golden dusk, starry night, rain, snow, fog or
 thunderstorm.
 
-**Live demo:** https://atmos-in-weather.vercel.app/
+**Live demo:** [https://atmos-in-weather.vercel.app/](https://atmos-in-weather.vercel.app/)
 
 Current conditions, a 24-hour chart, a 7-day outlook, UV / wind / pressure /
 humidity / visibility gauges, air quality, a sunrise–sunset sun path and a
@@ -76,6 +76,9 @@ phase-accurate moon — free, no API key, no sign-up.
   reduced-motion support, fully responsive down to small phones
 
 ## Tech
+
+**Deployed:** [https://atmos-in-weather.vercel.app/](https://atmos-in-weather.vercel.app/)
+(Vercel, auto-deploys from `main`).
 
 Static site, no build step for deployment: `index.html` (markup + styles)
 plus vanilla JS ES modules in `js/` (`app`, `api`, `sky`, `moon`, `icons`,

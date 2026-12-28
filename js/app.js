@@ -646,7 +646,7 @@ function renderInsight() {
     t = c.temperature_2m,
     code = c.weather_code;
   const rainSoon = [...W.hourly.precipitation_probability.slice(hourIndex(), hourIndex() + 6)].some((p) => p >= 50);
-  let txt = '',
+  let txt,
     tag = '';
   if (code >= 95) {
     txt =

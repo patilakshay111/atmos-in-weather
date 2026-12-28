@@ -12,6 +12,18 @@ versioning follows [Semantic Versioning](https://semver.org/).
   unit/language choices now follow your Google account across devices
   (anonymous use remains browser-local only)
 
+## [1.8.10] — 2026-12-28
+
+### Fixed
+
+- Lint under ESLint 10: removed three dead initial assignments flagged by
+  the new `no-useless-assignment` rule (all branches/paths assign first)
+
+### Changed
+
+- README: deployed URL added as a hyperlink in the deployment (Tech)
+  section, and the Live demo URL is now a markdown link
+
 ## [1.8.9] — 2026-12-28
 
 ### Changed
