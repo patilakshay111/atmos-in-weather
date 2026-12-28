@@ -1617,6 +1617,7 @@ $('clearWorkBtn').onclick = () => {
 $('savePrefsBtn').onclick = async () => {
   const prefs = readPrefsFromUI();
   store.set('atmos-alert-prefs', prefs);
+  if (currentUser) await savePrefsToServer(prefs);
   if (store.get('atmos-push-sub', '') === '1') await syncPushLoc();
   toast('Alert preferences saved.', false);
 };
@@ -1817,7 +1818,9 @@ if (!RM && matchMedia('(pointer:fine)').matches) {
 }
 
 /* ---------- Google sign-in ---------- */
+let currentUser = null;
 function paintAuth(user, total) {
+  currentUser = user || null;
   $('googleBtn').hidden = !!user;
   $('userChip').hidden = !user;
   if (user) {
@@ -1826,11 +1829,45 @@ function paintAuth(user, total) {
     $('userEmail').textContent = user.email || '';
   }
   if (total != null) $('userCount').textContent = Number(total).toLocaleString();
+  if (user) loadServerPrefs();
 }
 async function fetchAuth(path) {
   const r = await fetch(path).catch(() => null);
   if (!r || !r.ok) return null;
   return r.json().catch(() => null);
+}
+function applyPrefsToUI(p) {
+  if (!p) return;
+  $('prefRain').checked = p.rain !== false;
+  $('prefUv').checked = p.uv !== false;
+  $('prefMorning').checked = !!p.morning;
+  if (p.wake) $('wakeTime').value = p.wake;
+  if (p.leave) $('leaveTime').value = p.leave;
+  prefsHome = p.home || null;
+  prefsWork = p.work || null;
+  $('homeName').textContent = prefsHome?.name || '—';
+  $('workName').textContent = prefsWork?.name || '—';
+  store.set('atmos-alert-prefs', p);
+}
+async function savePrefsToServer(prefs) {
+  if (!currentUser) return;
+  try {
+    await fetch('/api/auth', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prefs })
+    });
+  } catch (e) {}
+}
+async function loadServerPrefs() {
+  if (!currentUser) return;
+  const data = await fetchAuth('/api/auth?action=prefs');
+  if (data?.prefs) {
+    applyPrefsToUI(data.prefs);
+    return;
+  }
+  const local = store.get('atmos-alert-prefs', null);
+  if (local) savePrefsToServer(local);
 }
 async function initAuth() {
   const stats = await fetchAuth('/api/auth?action=stats');

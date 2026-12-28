@@ -19,6 +19,7 @@ async function mockApis(page, forecastFixture) {
     const u = r.request().url();
     if (u.includes('action=config')) return r.fulfill(json('{"clientId":"test-client-id"}'));
     if (u.includes('action=stats')) return r.fulfill(json('{"total":1001,"base":1000}'));
+    if (u.includes('action=prefs')) return r.fulfill(json('{"prefs":null}'));
     if (r.request().method() === 'POST') return r.fulfill(json('{"ok":true}'));
     return r.fulfill({
       status: 401,

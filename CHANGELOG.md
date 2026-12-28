@@ -4,6 +4,19 @@ All notable changes to Atmos are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 versioning follows [Semantic Versioning](https://semver.org/).
 
+## [1.6.4] — 2026-12-28
+
+### Fixed
+
+- Signed-in state not showing: service worker no longer caches `/api/*`
+  (a stale pre-login 401 hid the session), avatar host added to CSP
+- Sign-in now uses the OAuth code-flow redirect (no GIS overlay iframe)
+
+### Added
+
+- Alert preferences sync to your Google account (per-user storage,
+  loaded on sign-in, migrated from device prefs on first login)
+
 ## [1.6.0] — 2026-12-28
 
 ### Added
