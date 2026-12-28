@@ -1405,7 +1405,7 @@ function urlBase64ToUint8Array(base64String) {
 async function subscribePush() {
   try {
     if (!('serviceWorker' in navigator) || !('PushManager' in window)) return false;
-    const pkRes = await fetch('/api/push-public-key').catch(() => null);
+    const pkRes = await fetch('/api/subscribe').catch(() => null);
     if (!pkRes || !pkRes.ok) return false;
     const { publicKey } = await pkRes.json();
     if (!publicKey) return false;

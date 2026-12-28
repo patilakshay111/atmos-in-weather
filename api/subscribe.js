@@ -4,6 +4,14 @@ import { pushConfigured, saveSubscription, deleteSubscription } from '../lib/pus
 
 export default async function handler(req, res) {
   if (req.method === 'OPTIONS') return res.status(204).end();
+  // GET returns the VAPID public key (merged here: the standalone
+  // /api/push-public route did not resolve on Vercel, this one does).
+  if (req.method === 'GET') {
+    const publicKey = process.env.VAPID_PUBLIC_KEY;
+    if (!publicKey) return res.status(503).json({ error: 'push not configured' });
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    return res.status(200).json({ publicKey });
+  }
   if (!pushConfigured()) return res.status(503).json({ error: 'push not configured' });
   try {
     const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {};

@@ -3,8 +3,7 @@
 // Vercel Cron (free Hobby schedule). Pass ?secret=CRON_SECRET or the
 // x-cron-secret header when CRON_SECRET is set.
 // Checks per subscription: rain start/stop, morning brief, UV rise, commute.
-import { createRequire } from 'node:module';
-const webpush = createRequire(import.meta.url)('web-push');
+import * as webpush from 'web-push';
 import { pushConfigured, loadSubscriptions, updateRecord, deleteSubscriptionByKey, subKey } from '../lib/push-store.js';
 import { rainTransition, isMorningBriefDue, isUvAlertDue, isCommuteDue } from '../lib/alert-logic.js';
 
