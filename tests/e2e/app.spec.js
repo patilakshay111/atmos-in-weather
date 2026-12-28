@@ -134,6 +134,9 @@ test('smart-alert prefs save locally; trip planner renders days', async ({ page 
   expect(saved.home?.name).toBe('Mumbai');
   expect(saved.work?.name).toBe('Berlin');
   await page.fill('#tripCity', 'Berlin');
+  await expect(page.locator('#tripResults .result[data-i="0"]')).toBeVisible();
+  await page.locator('#tripResults .result[data-i="0"]').click();
+  await expect(page.locator('#tripCity')).toHaveValue(/Berlin/);
   await page.click('#tripGenBtn');
   await expect(page.locator('.trip-day')).toHaveCount(3);
   await expect(page.locator('#tripOut')).toContainText('Pack:');

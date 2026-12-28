@@ -1010,6 +1010,7 @@ searchEl.addEventListener('keydown', (e) => {
 });
 document.addEventListener('click', (e) => {
   if (!e.target.closest('.searchwrap')) hideResults();
+  if (!e.target.closest('.trip-searchwrap')) hideTripResults();
 });
 document.addEventListener('keydown', (e) => {
   if (e.key === '/' && document.activeElement !== searchEl && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) {
@@ -1662,6 +1663,102 @@ async function loadTripAI(meta) {
     box.innerHTML = '';
   }
 }
+/* Trip destination autocomplete (mirrors the main city search) */
+let tripPlace = null,
+  tripItems = [],
+  tripActiveIdx = -1,
+  tripSearchTimer = null;
+function hideTripResults() {
+  $('tripResults').classList.remove('open');
+  $('tripCity').setAttribute('aria-expanded', 'false');
+  tripActiveIdx = -1;
+}
+function paintTripActive() {
+  $('tripResults')
+    .querySelectorAll('.result')
+    .forEach((el, i) => el.classList.toggle('active', i === tripActiveIdx));
+}
+function selectTripPlace(item) {
+  const display = item.name + (item.country ? ', ' + item.country : '');
+  tripPlace = { display, geo: item };
+  $('tripCity').value = display;
+  hideTripResults();
+}
+async function searchTripPlaces(q) {
+  if (q.trim().length < 2) {
+    hideTripResults();
+    return;
+  }
+  try {
+    const g = await fetchJSON(
+      'https://geocoding-api.open-meteo.com/v1/search?name=' +
+        encodeURIComponent(q) +
+        '&count=6&language=en&format=json'
+    );
+    tripItems = (g.results || []).map((x) => ({
+      name: x.name,
+      region: x.admin1 || '',
+      country: x.country || '',
+      latitude: x.latitude,
+      longitude: x.longitude
+    }));
+    const box = $('tripResults');
+    if (!tripItems.length) {
+      box.innerHTML = '<div class="result" aria-disabled="true"><span>No places found</span></div>';
+      box.classList.add('open');
+      return;
+    }
+    box.innerHTML = tripItems
+      .map(
+        (r, i) =>
+          '<button type="button" class="result' +
+          (i === tripActiveIdx ? ' active' : '') +
+          '" role="option" data-i="' +
+          i +
+          '"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 22s7-5.1 7-11a7 7 0 1 0-14 0c0 5.9 7 11 7 11Zm0-8.5A2.5 2.5 0 1 1 12 8.5a2.5 2.5 0 0 1 0 5Z"/></svg><span><b>' +
+          r.name +
+          '</b><br><span>' +
+          [r.region, r.country].filter(Boolean).join(', ') +
+          '</span></span>' +
+          (i === 0 ? '<span class="pin">TOP MATCH</span>' : '') +
+          '</button>'
+      )
+      .join('');
+    box.classList.add('open');
+    $('tripCity').setAttribute('aria-expanded', 'true');
+    box.querySelectorAll('.result[data-i]').forEach((el) => {
+      el.addEventListener('click', () => selectTripPlace(tripItems[+el.dataset.i]));
+      el.addEventListener('mouseenter', () => {
+        tripActiveIdx = +el.dataset.i;
+        paintTripActive();
+      });
+    });
+  } catch (e) {
+    hideTripResults();
+  }
+}
+$('tripCity').addEventListener('input', () => {
+  if (tripPlace && $('tripCity').value.trim() !== tripPlace.display) tripPlace = null;
+  clearTimeout(tripSearchTimer);
+  tripSearchTimer = setTimeout(() => searchTripPlaces($('tripCity').value), 250);
+});
+$('tripCity').addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    tripActiveIdx = Math.min(tripItems.length - 1, tripActiveIdx + 1);
+    paintTripActive();
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    tripActiveIdx = Math.max(0, tripActiveIdx - 1);
+    paintTripActive();
+  } else if (e.key === 'Enter') {
+    const it = tripItems[tripActiveIdx >= 0 ? tripActiveIdx : 0];
+    if (it) {
+      e.preventDefault();
+      selectTripPlace(it);
+    }
+  } else if (e.key === 'Escape') hideTripResults();
+});
 $('tripGenBtn').onclick = async () => {
   const city = $('tripCity').value.trim();
   const from = $('tripFrom').value,
@@ -1673,12 +1770,15 @@ $('tripGenBtn').onclick = async () => {
   }
   out.textContent = 'Planning…';
   try {
-    const g = await fetchJSON(
-      'https://geocoding-api.open-meteo.com/v1/search?name=' +
-        encodeURIComponent(city) +
-        '&count=1&language=en&format=json'
-    );
-    const r = g.results?.[0];
+    let r = tripPlace && $('tripCity').value.trim() === tripPlace.display ? tripPlace.geo : null;
+    if (!r) {
+      const g = await fetchJSON(
+        'https://geocoding-api.open-meteo.com/v1/search?name=' +
+          encodeURIComponent(city) +
+          '&count=1&language=en&format=json'
+      );
+      r = g.results?.[0];
+    }
     if (!r) throw new Error('place-not-found');
     const d = await fetchJSON(
       `https://api.open-meteo.com/v1/forecast?latitude=${r.latitude}&longitude=${r.longitude}` +

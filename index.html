@@ -331,6 +331,7 @@ footer a{color:#fff;font-weight:600}
 .pref-row input[type='checkbox']{width:18px;height:18px;accent-color:#FFC24B;flex:none}
 .time-input{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:10px;padding:7px 10px;font:600 13px 'Inter',sans-serif;color-scheme:dark}
 .trip-controls{display:grid;grid-template-columns:1.5fr 1fr 1fr auto;gap:12px;align-items:end;margin-top:14px}
+.trip-searchwrap{position:relative}
 .field{display:flex;flex-direction:column;gap:6px;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink3);min-width:0}
 .field .txt-input,.field .time-input{width:100%}
 .field-cap{text-transform:uppercase}
@@ -497,7 +498,7 @@ footer a{color:#fff;font-weight:600}
   <section class="card glass section reveal" id="tripCard" aria-label="Trip weather and packing planner">
     <div class="cardlabel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg>Trip weather &amp; packing<button type="button" class="info-btn" data-help="trip" aria-label="About: Trip weather and packing"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg></button></div>
     <div class="trip-controls">
-      <label class="field field-wide"><span>Destination</span><input id="tripCity" class="txt-input" type="text" placeholder="Destination city…" aria-label="Destination city"></label>
+      <div class="field field-wide trip-searchwrap"><label for="tripCity">Destination</label><input id="tripCity" class="txt-input" type="text" placeholder="Destination city…" aria-label="Destination city" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="tripResults"><div class="results trip-results" id="tripResults" role="listbox"></div></div>
       <label class="field"><span>Start date</span><input id="tripFrom" class="time-input" type="date" aria-label="Trip start date"></label>
       <label class="field"><span>End date</span><input id="tripTo" class="time-input" type="date" aria-label="Trip end date"></label>
       <button class="navbtn" id="tripGenBtn">Pack for this trip</button>
