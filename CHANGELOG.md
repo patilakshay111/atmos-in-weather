@@ -12,6 +12,13 @@ versioning follows [Semantic Versioning](https://semver.org/).
   unit/language choices now follow your Google account across devices
   (anonymous use remains browser-local only)
 
+## [1.8.8] — 2026-12-28
+
+### Changed
+
+- PDF cover page now shows the real Atmos logo (gradient sun icon with
+  rounded corners, embedded in the renderer) instead of the drawn crescent
+
 ## [1.8.7] — 2026-12-28
 
 ### Fixed
