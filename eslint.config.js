@@ -6,6 +6,8 @@ const browserGlobals = {
   document: 'readonly',
   navigator: 'readonly',
   localStorage: 'readonly',
+  sessionStorage: 'readonly',
+  crypto: 'readonly',
   fetch: 'readonly',
   console: 'readonly',
   setTimeout: 'readonly',
@@ -21,6 +23,7 @@ const browserGlobals = {
   URLSearchParams: 'readonly',
   Notification: 'readonly',
   L: 'readonly',
+  google: 'readonly',
   Event: 'readonly',
   innerWidth: 'readonly',
   innerHeight: 'readonly',
@@ -67,7 +70,8 @@ export default defineConfig([
         URL: 'readonly',
         URLSearchParams: 'readonly',
         fetch: 'readonly',
-        Response: 'readonly'
+        Response: 'readonly',
+        Buffer: 'readonly'
       }
     },
     rules: {
@@ -94,7 +98,9 @@ export default defineConfig([
         __dirname: 'readonly',
         URL: 'readonly',
         document: 'readonly',
-        innerWidth: 'readonly'
+        innerWidth: 'readonly',
+        localStorage: 'readonly',
+        Buffer: 'readonly'
       }
     },
     rules: { 'no-unused-vars': 'warn' }

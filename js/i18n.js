@@ -31,7 +31,26 @@ const DICT = {
     'Civil dawn → dusk': 'नागरिक भोर → शाम',
     'Sunshine today': 'आज धूप',
     Moon: 'चन्द्रमा',
-    'Search any city on Earth…': 'पृथ्वी पर कोई भी शहर खोजें…'
+    'Search any city on Earth…': 'पृथ्वी पर कोई भी शहर खोजें…',
+    'Smart alerts': 'स्मार्ट अलर्ट',
+    'Rain start/stop alerts': 'बारिश शुरू/बंद अलर्ट',
+    'UV-rise alerts': 'UV बढ़ने पर अलर्ट',
+    'Morning brief at': 'सुबह की जानकारी',
+    Home: 'घर',
+    Work: 'कार्यस्थल',
+    'Use current': 'वर्तमान उपयोग करें',
+    'Leave time (commute brief)': 'निकलने का समय (कम्यूट जानकारी)',
+    'Save preferences': 'प्राथमिकताएँ सहेजें',
+    'Trip weather & packing': 'यात्रा मौसम और पैकिंग',
+    'Destination city…': 'गंतव्य शहर…',
+    'Pack for this trip': 'इस यात्रा के लिए पैक करें',
+    'Type a city…': 'शहर लिखें…',
+    'Local time': 'स्थानीय समय',
+    'Continue with Google': 'Google से जारी रखें',
+    'signed up': 'साइन अप',
+    'Sign out': 'साइन आउट',
+    Set: 'सेट करें',
+    Clear: 'साफ़ करें'
   }
 };
 
@@ -73,6 +92,12 @@ export function applyI18n() {
   }
   const search = document.getElementById('search');
   if (search) search.placeholder = t('Search any city on Earth…');
+  const tripCity = document.getElementById('tripCity');
+  if (tripCity) tripCity.placeholder = t('Destination city…');
+  for (const id of ['homeCity', 'workCity']) {
+    const el = document.getElementById(id);
+    if (el) el.placeholder = t('Type a city…');
+  }
   const sel = document.getElementById('langSel');
   if (sel) sel.value = lang;
 }

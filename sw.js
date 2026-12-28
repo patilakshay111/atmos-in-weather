@@ -1,6 +1,6 @@
 /* Atmos service worker — offline app shell + last-seen weather fallback.
    Bump CACHE_VERSION on every release that changes static assets. */
-const CACHE_VERSION = 'atmos-v1.3.0';
+const CACHE_VERSION = 'atmos-v1.8.9';
 const PRECACHE = [
   './',
   'index.html',
@@ -58,6 +58,10 @@ self.addEventListener('fetch', (event) => {
     );
     return;
   }
+
+  // Own API (auth/session/push): always network, never cached — a cached
+  // pre-login 401 here would hide the signed-in state.
+  if (url.pathname.startsWith('/api/')) return;
 
   // Navigations: network first, cached app shell offline.
   if (request.mode === 'navigate') {

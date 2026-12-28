@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="https://github.com/patilakshay111/atmos-in-weather/actions/workflows/ci.yml"><img src="https://github.com/patilakshay111/atmos-in-weather/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="https://atmos-in-weather.vercel.app/"><img src="https://img.shields.io/badge/live-atmos--in--weather.vercel.app-blue" alt="Live demo"></a>
+  <a href="https://atmos-in-weather.vercel.app/"><img src="assets/badges/live-demo.svg" alt="Live demo"></a>
   <img src="https://img.shields.io/badge/license-all%20rights%20reserved-red" alt="License: All Rights Reserved">
 </p>
 
@@ -23,12 +23,13 @@ phase-accurate moon — free, no API key, no sign-up.
 
 ## How it looks
 
-| Scene                 | Screenshot                                                                                             | Live conditions shown                                |
-| --------------------- | ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------- |
-| ☀️ Sunny day          | <img src="docs/screenshots/sunny-day-los-angeles.webp" width="420" alt="Sunny day in Los Angeles">     | Clear sky, 17°C — Los Angeles, USA                   |
-| 🌙 Clear night + moon | <img src="docs/screenshots/clear-night-mumbai.webp" width="420" alt="Clear night in Mumbai with moon"> | Clear sky, 22°C, waning gibbous moon — Mumbai, India |
-| 🌧️ Rain               | <img src="docs/screenshots/rain-rovaniemi.webp" width="420" alt="Rain in Rovaniemi">                   | Light rain, 3°C, rain streaks — Rovaniemi, Finland   |
-| ❄️ Snow               | <img src="docs/screenshots/snow-juneau.webp" width="420" alt="Snow in Juneau">                         | Snow, −3°C, Arctic daylight 6h 27m — Juneau, Alaska  |
+| Living sky & search                                                                                                                                               | Features tour                                                                                                                                               |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| <img src="docs/screenshots/living-sky.gif" width="420" alt="Searching Los Angeles from Mumbai — the sky rebuilds from day to night">                              | <img src="docs/screenshots/features-tour.gif" width="420" alt="Scrolling the dashboard: 24-hour chart, hourly tiles and rain radar">                        |
+| **Living sky, anywhere** — search any city and the whole scene (sun/moon orbs, clouds, rain, snow, stars) rebuilds for that place's real local time and weather.  | **Every tile, live** — 24-hour chart, hourly tiles, animated rain radar, gauges, air quality, sun path and a phase-accurate moon, in one scroll.            |
+| Trip planner                                                                                                                                                      | PDF report                                                                                                                                                  |
+| <img src="docs/screenshots/trip-planner.gif" width="420" alt="Planning a Berlin trip: forecast days, AI itinerary and packing checklist">                         | <img src="docs/screenshots/trip-report-pdf.gif" width="225" alt="Example trip-report PDF: black cover, forecast table and itinerary pages">                 |
+| **AI trip planner** — destination + dates in, and out comes a day-by-day forecast, a packing list and a detailed AI itinerary (here: Berlin over New Year's Eve). | **Downloadable PDF report** — the same trip as a designed document with cover, forecast table, packing box and full itinerary. Click the GIF for full size. |
 
 ## Features
 
@@ -57,6 +58,15 @@ phase-accurate moon — free, no API key, no sign-up.
   stargazing based on live conditions
 - **Compare places** — side-by-side current conditions for your saved places,
   plus a "warmer/cooler than yesterday" pill in the hero
+- **Trip packing planner** — destination + dates → day-by-day weather with a
+  generated packing list, plus an AI-written detailed plan in structured
+  Markdown (Groq, server-side key; rule-based output always shown as
+  fallback) and a **Download PDF** button — a server-generated PDF
+  (pdfmake) of just the report, with browser print as fallback
+- **Live wallpaper feed** — `/api/wallpaper?lat=..&lon=..` redirects to the
+  current-condition card; point any auto-refresh wallpaper app at it
+- **Google sign-in** — “Continue with Google” (server-verified, session
+  cookie); the footer counter shows signed-up users (1,000 base + accounts)
 - **Severe-weather alerts** — bell button enables notifications: in-session
   always, and true Web Push (even with Atmos closed) when the optional
   serverless push backend is configured (see below)
@@ -103,16 +113,37 @@ The bell button works in-session out of the box. For background Web Push
 in Vercel (it injects `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN`)
 and set these env vars:
 
-| Variable                                 | Value                                          |
-| ---------------------------------------- | ---------------------------------------------- |
-| `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` | from `npx web-push generate-vapid-keys`        |
-| `VAPID_SUBJECT`                          | optional, e.g. `mailto:you@example.com`        |
-| `CRON_SECRET`                            | optional shared secret for external cron pings |
+| Variable                                 | Value                                               |
+| ---------------------------------------- | --------------------------------------------------- |
+| `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` | from `npx web-push generate-vapid-keys`             |
+| `VAPID_SUBJECT`                          | optional, e.g. `mailto:you@example.com`             |
+| `CRON_SECRET`                            | optional shared secret for external cron pings      |
+| `GROQ_API_KEY`                           | key from console.groq.com (AI trip plans; optional) |
+| `GOOGLE_CLIENT_ID`                       | Google OAuth Web client ID (sign-in; below)         |
+| `AUTH_SECRET`                            | long random string, e.g. `openssl rand -hex 32`     |
+| `GOOGLE_CLIENT_SECRET`                   | OAuth client secret (sign-in code exchange)         |
 
 `vercel.json` schedules the daily free-tier cron (`0 6 * * *`); for checks
 every 30 minutes, ping `/api/cron?secret=…` from any free external cron
-service instead. Until configured, `/api/push-public.js` returns 503 and the
+service instead. Until configured, the push endpoints return 503 and the
 UI falls back to in-session alerts.
+
+### Optional: Google sign-in
+
+1. Google Cloud Console → **APIs & Services → Credentials → Create OAuth
+   client ID (Web application)**
+2. Authorized JavaScript origins: `https://atmos-in-weather.vercel.app`
+   and `http://127.0.0.1:8765` (for local dev); Authorized redirect URI:
+   `https://atmos-in-weather.vercel.app/api/auth`
+3. Set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` + `AUTH_SECRET` in Vercel
+   env, redeploy. Sign-in uses the OAuth code flow (full-page redirect to
+   `/api/auth`, which exchanges the code with your client secret).
+
+Accounts are stored in the same KV (`users` hash); the footer counter shows
+1,000 + real sign-ups. While signed in, alert preferences, recent searches,
+saved places and unit/language choices sync to your account and follow you
+across devices. Without these vars the button politely reports sign-in as
+unavailable, and everything stays in this browser's local storage only.
 
 ## Project structure
 
@@ -121,11 +152,12 @@ atmos-in-weather/
 ├── index.html              app shell (markup + styles)
 ├── js/                     ES modules: app, api, sky, moon, icons,
 │                           weather-codes, utils, i18n
-├── api/                    Vercel functions: share unfurler, push subscribe/cron
+├── api/                    Vercel functions: share unfurler, push subscribe/cron, wallpaper
 ├── lib/                    push subscription store (Upstash REST)
 ├── assets/
 │   ├── icons/              favicons, apple-touch-icon, PWA 192/512 icons
 │   ├── og/                 per-condition social preview cards
+│   ├── badges/             README badges (live demo)
 │   └── site.webmanifest    PWA manifest
 ├── scripts/                dev server + bundle budget check
 ├── tests/
