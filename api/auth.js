@@ -8,7 +8,14 @@
 // Requires env: GOOGLE_CLIENT_ID, AUTH_SECRET, UPSTASH_REDIS_REST_*.
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 import { signSession, readSession, sessionCookie, clearCookie } from '../lib/auth.js';
-import { countUsers, upsertUser, getUserRecord, saveUserPrefs, kvConfigured } from '../lib/users-store.js';
+import {
+  countUsers,
+  upsertUser,
+  getUserRecord,
+  saveUserPrefs,
+  saveUserData,
+  kvConfigured
+} from '../lib/users-store.js';
 
 const BASE_COUNT = 1000;
 const jwks = createRemoteJWKSet(new URL('https://www.googleapis.com/oauth2/v3/certs'));
@@ -62,7 +69,11 @@ export default async function handler(req, res) {
     if (!user) return res.status(401).json({ error: 'not signed in' });
     try {
       const record = await getUserRecord(user.sub);
-      return res.status(200).json({ prefs: record?.prefs || null });
+      return res.status(200).json({
+        prefs: record?.prefs || null,
+        places: record?.places || null,
+        units: record?.units || null
+      });
     } catch (e) {
       return res.status(503).json({ error: 'auth store unavailable' });
     }
@@ -122,12 +133,16 @@ export default async function handler(req, res) {
     res.setHeader('Set-Cookie', clearCookie());
     return res.status(200).json({ ok: true });
   }
-  if (body.prefs) {
+  if (body.prefs || body.places || body.units) {
     const user = readSession(req);
     if (!user) return res.status(401).json({ error: 'not signed in' });
     if (!kvConfigured()) return res.status(503).json({ error: 'auth store unavailable' });
     try {
-      await saveUserPrefs(user.sub, body.prefs);
+      if (body.places || body.units) {
+        await saveUserData(user.sub, { places: body.places, units: body.units });
+      } else {
+        await saveUserPrefs(user.sub, body.prefs);
+      }
       return res.status(200).json({ ok: true });
     } catch (e) {
       return res.status(503).json({ error: 'auth store unavailable' });

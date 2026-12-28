@@ -4,7 +4,7 @@ import { CODE_LABEL, sceneFor } from './weather-codes.js';
 import { moonPhaseData, moonName } from './moon.js';
 import { setScene } from './sky.js';
 import { fetchJSON, fetchWeatherAll, fetchCurrent, fetchYesterdayMax, reverseName, ipFallback } from './api.js';
-import { t, applyI18n, setLang } from './i18n.js';
+import { t, applyI18n, setLang, getLang } from './i18n.js';
 const $ = (id) => document.getElementById(id);
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -866,6 +866,7 @@ function renderPlaces() {
           const a = store.get('atmos-favs', []);
           a.splice(+b.dataset.unfav, 1);
           store.set('atmos-favs', a);
+          syncPlacesToServer();
           renderPlaces();
         })
     );
@@ -877,6 +878,7 @@ function renderPlaces() {
           const a = store.get('atmos-recents', []);
           a.splice(+b.dataset.unrec, 1);
           store.set('atmos-recents', a);
+          syncPlacesToServer();
           renderPlaces();
         })
     );
@@ -885,6 +887,7 @@ function pushRecent(p) {
   let a = store.get('atmos-recents', []).filter((r) => !samePlace(r, p));
   a.unshift(p);
   store.set('atmos-recents', a.slice(0, 5));
+  syncPlacesToServer();
 }
 function updateFavBtn() {
   const favs = store.get('atmos-favs', []);
@@ -897,6 +900,7 @@ $('favBtn').onclick = () => {
   if (favs.some((f) => samePlace(f, loc))) favs = favs.filter((f) => !samePlace(f, loc));
   else favs.unshift({ name: loc.name, region: loc.region, country: loc.country, lat: loc.lat, lon: loc.lon });
   store.set('atmos-favs', favs);
+  syncPlacesToServer();
   updateFavBtn();
   renderPlaces();
   toast(
@@ -1079,12 +1083,14 @@ function paintUnits() {
 $('btnC').onclick = () => {
   unit = 'C';
   store.set('atmos-unit', unit);
+  syncPlacesToServer();
   paintUnits();
   if (W) render();
 };
 $('btnF').onclick = () => {
   unit = 'F';
   store.set('atmos-unit', unit);
+  syncPlacesToServer();
   paintUnits();
   if (W) render();
 };
@@ -1145,6 +1151,7 @@ async function fillYesterday(chipEl) {
 $('windUnitBtn').onclick = () => {
   windUnit = windUnit === 'metric' ? 'imperial' : 'metric';
   store.set('atmos-wind', windUnit);
+  syncPlacesToServer();
   if (W) render();
 };
 
@@ -1528,6 +1535,7 @@ $('langSel').onchange = (e) => {
   setLang(e.target.value);
   applyI18n();
   paintRadarBtn();
+  syncPlacesToServer();
   if (W) render();
 };
 paintNotify();
@@ -1859,15 +1867,68 @@ async function savePrefsToServer(prefs) {
     });
   } catch (e) {}
 }
+function mergePlaces(serverList, localList) {
+  const out = [];
+  const seen = new Set();
+  for (const p of [...(serverList || []), ...(localList || [])]) {
+    const k = p.lat.toFixed(2) + ',' + p.lon.toFixed(2);
+    if (!seen.has(k)) {
+      seen.add(k);
+      out.push(p);
+    }
+  }
+  return out;
+}
+async function syncPlacesToServer() {
+  if (!currentUser) return;
+  try {
+    await fetch('/api/auth', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        places: { recents: store.get('atmos-recents', []), favs: store.get('atmos-favs', []) },
+        units: { unit, windUnit, lang: getLang() }
+      })
+    });
+  } catch (e) {}
+}
 async function loadServerPrefs() {
   if (!currentUser) return;
   const data = await fetchAuth('/api/auth?action=prefs');
-  if (data?.prefs) {
+  if (!data) return;
+  if (data.prefs) {
     applyPrefsToUI(data.prefs);
-    return;
+  } else {
+    const local = store.get('atmos-alert-prefs', null);
+    if (local) savePrefsToServer(local);
   }
-  const local = store.get('atmos-alert-prefs', null);
-  if (local) savePrefsToServer(local);
+  if (data.places) {
+    const recents = mergePlaces(data.places.recents, store.get('atmos-recents', [])).slice(0, 5);
+    const favs = mergePlaces(data.places.favs, store.get('atmos-favs', []));
+    store.set('atmos-recents', recents);
+    store.set('atmos-favs', favs);
+    renderPlaces();
+    updateFavBtn();
+  } else {
+    syncPlacesToServer();
+  }
+  if (data.units) {
+    if (data.units.unit) {
+      unit = data.units.unit;
+      store.set('atmos-unit', unit);
+    }
+    if (data.units.windUnit) {
+      windUnit = data.units.windUnit;
+      store.set('atmos-wind', windUnit);
+    }
+    if (data.units.lang && data.units.lang !== getLang()) {
+      setLang(data.units.lang);
+      applyI18n();
+      paintRadarBtn();
+    }
+    paintUnits();
+    if (W) render();
+  }
 }
 async function initAuth() {
   const stats = await fetchAuth('/api/auth?action=stats');

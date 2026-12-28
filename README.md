@@ -137,9 +137,10 @@ UI falls back to in-session alerts.
    `/api/auth`, which exchanges the code with your client secret).
 
 Accounts are stored in the same KV (`users` hash); the footer counter shows
-1,000 + real sign-ups. Alert preferences saved while signed in sync to your
-account and follow you across devices. Without these vars the button
-politely reports sign-in as unavailable.
+1,000 + real sign-ups. While signed in, alert preferences, recent searches,
+saved places and unit/language choices sync to your account and follow you
+across devices. Without these vars the button politely reports sign-in as
+unavailable, and everything stays in this browser's local storage only.
 
 ## Project structure
 

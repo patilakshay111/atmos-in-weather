@@ -4,6 +4,14 @@ All notable changes to Atmos are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 versioning follows [Semantic Versioning](https://semver.org/).
 
+## [1.6.5] — 2026-12-28
+
+### Added
+
+- Per-account sync: alert preferences, recent searches, saved places and
+  unit/language choices now follow your Google account across devices
+  (anonymous use remains browser-local only)
+
 ## [1.6.4] — 2026-12-28
 
 ### Fixed
