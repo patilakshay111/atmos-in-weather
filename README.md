@@ -23,12 +23,13 @@ phase-accurate moon — free, no API key, no sign-up.
 
 ## How it looks
 
-| Scene                 | Screenshot                                                                                             | Live conditions shown                                |
-| --------------------- | ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------- |
-| ☀️ Sunny day          | <img src="docs/screenshots/sunny-day-los-angeles.webp" width="420" alt="Sunny day in Los Angeles">     | Clear sky, 17°C — Los Angeles, USA                   |
-| 🌙 Clear night + moon | <img src="docs/screenshots/clear-night-mumbai.webp" width="420" alt="Clear night in Mumbai with moon"> | Clear sky, 22°C, waning gibbous moon — Mumbai, India |
-| 🌧️ Rain               | <img src="docs/screenshots/rain-rovaniemi.webp" width="420" alt="Rain in Rovaniemi">                   | Light rain, 3°C, rain streaks — Rovaniemi, Finland   |
-| ❄️ Snow               | <img src="docs/screenshots/snow-juneau.webp" width="420" alt="Snow in Juneau">                         | Snow, −3°C, Arctic daylight 6h 27m — Juneau, Alaska  |
+| Living sky & search                                                                                                                                               | Features tour                                                                                                                                               |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| <img src="docs/screenshots/living-sky.gif" width="420" alt="Searching Los Angeles from Mumbai — the sky rebuilds from day to night">                              | <img src="docs/screenshots/features-tour.gif" width="420" alt="Scrolling the dashboard: 24-hour chart, hourly tiles and rain radar">                        |
+| **Living sky, anywhere** — search any city and the whole scene (sun/moon orbs, clouds, rain, snow, stars) rebuilds for that place's real local time and weather.  | **Every tile, live** — 24-hour chart, hourly tiles, animated rain radar, gauges, air quality, sun path and a phase-accurate moon, in one scroll.            |
+| Trip planner                                                                                                                                                      | PDF report                                                                                                                                                  |
+| <img src="docs/screenshots/trip-planner.gif" width="420" alt="Planning a Berlin trip: forecast days, AI itinerary and packing checklist">                         | <img src="docs/screenshots/trip-report-pdf.gif" width="225" alt="Example trip-report PDF: black cover, forecast table and itinerary pages">                 |
+| **AI trip planner** — destination + dates in, and out comes a day-by-day forecast, a packing list and a detailed AI itinerary (here: Berlin over New Year's Eve). | **Downloadable PDF report** — the same trip as a designed document with cover, forecast table, packing box and full itinerary. Click the GIF for full size. |
 
 ## Features
 

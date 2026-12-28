@@ -12,6 +12,14 @@ versioning follows [Semantic Versioning](https://semver.org/).
   unit/language choices now follow your Google account across devices
   (anonymous use remains browser-local only)
 
+## [1.8.9] — 2026-12-28
+
+### Changed
+
+- README showcase: static screenshot table replaced with a two-per-row
+  animated GIF grid — living-sky city search, features tour, AI trip
+  planner example, and a flip-through of a real generated PDF report
+
 ## [1.8.8] — 2026-12-28
 
 ### Changed
