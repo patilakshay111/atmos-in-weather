@@ -49,12 +49,42 @@ export default async function handler(req, res) {
   if (!days.length) return res.status(502).json({ error: 'no forecast for those dates' });
 
   const { system, user } = buildTripPrompt({ city, country, from, to, days: dayCount, unit }, days);
+  // Groq retires model names over time (the 3.1/3.3 Llama IDs now 404), so
+  // discover what is actually available to this key, then fall back to the
+  // well-known names. GROQ_MODEL env always wins when set.
+  let lastStatus = 0;
+  let discovered = [];
+  try {
+    const mr = await fetch('https://api.groq.com/openai/v1/models', {
+      headers: { Authorization: `Bearer ${apiKey}` }
+    });
+    lastStatus = mr.status;
+    if (mr.ok) {
+      const mj = await mr.json();
+      const ids = (mj.data || []).map((m) => m.id);
+      const preferred = [
+        'llama-3.3-70b-versatile',
+        'openai/gpt-oss-120b',
+        'meta-llama/llama-4-scout-17b-16e-instruct',
+        'moonshotai/kimi-k2-instruct',
+        'llama-3.1-8b-instant',
+        'openai/gpt-oss-20b'
+      ];
+      discovered = preferred.filter((id) => ids.includes(id));
+      if (!discovered.length) {
+        discovered = ids.filter((id) => /llama|gpt-oss|kimi|qwen/i.test(id)).slice(0, 3);
+      }
+    }
+  } catch (e) {
+    lastStatus = 0;
+  }
   const models = [
     ...new Set(
-      [(process.env.GROQ_MODEL || '').trim(), 'llama-3.3-70b-versatile', 'llama-3.1-8b-instant'].filter(Boolean)
+      [(process.env.GROQ_MODEL || '').trim(), ...discovered, 'llama-3.3-70b-versatile', 'llama-3.1-8b-instant'].filter(
+        Boolean
+      )
     )
   ];
-  let lastStatus = 0;
   for (const model of models) {
     try {
       const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
@@ -63,7 +93,7 @@ export default async function handler(req, res) {
         body: JSON.stringify({
           model,
           temperature: 0.6,
-          max_tokens: 1400,
+          max_tokens: 2000,
           messages: [
             { role: 'system', content: system },
             { role: 'user', content: user }
