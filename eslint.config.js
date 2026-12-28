@@ -7,6 +7,7 @@ const browserGlobals = {
   navigator: 'readonly',
   localStorage: 'readonly',
   sessionStorage: 'readonly',
+  crypto: 'readonly',
   fetch: 'readonly',
   console: 'readonly',
   setTimeout: 'readonly',
