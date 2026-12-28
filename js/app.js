@@ -2253,8 +2253,29 @@ initAuth();
   requestAnimationFrame(() => $('loader').classList.add('done'));
   setTimeout(() => $('loader').remove(), 900);
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js').catch(() => {
-      /* offline support is progressive enhancement */
+    // PWA self-update: iOS home-screen apps resume from a frozen snapshot
+    // (no navigation), so explicitly re-check for a new service worker
+    // whenever the app returns to the foreground, and reload once a new
+    // worker takes control so the fresh shell actually runs.
+    const hadController = !!navigator.serviceWorker.controller;
+    let refreshing = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController || refreshing) return;
+      refreshing = true;
+      location.reload();
     });
+    navigator.serviceWorker
+      .register('sw.js', { updateViaCache: 'none' })
+      .then((reg) => {
+        const check = () => reg.update().catch(() => {});
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') check();
+        });
+        window.addEventListener('pageshow', check);
+        setInterval(check, 30 * 60 * 1000);
+      })
+      .catch(() => {
+        /* offline support is progressive enhancement */
+      });
   }
 })();

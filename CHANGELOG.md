@@ -12,9 +12,21 @@ versioning follows [Semantic Versioning](https://semver.org/).
   unit/language choices now follow your Google account across devices
   (anonymous use remains browser-local only)
 
+## [1.8.7] — 2026-12-28
+
+### Fixed
+
+- PWA auto-update on iOS home-screen installs: the app now re-checks for a
+  new service worker whenever it returns to the foreground (iOS resumes
+  installed apps from a frozen snapshot without a navigation, so updates
+  were never detected), bypasses the HTTP cache for update checks
+  (`updateViaCache: 'none'`), periodically re-checks while open, and
+  reloads once a new service worker takes control
+
 ## [1.8.6] — 2026-12-28
 
 ### Changed
+
 - PDF redesigned in the premium sample style: full-black cover page with
   crescent mark and two-tone title, monospace body type, burnt-orange
   accent, eyebrow + rule section headings, peach "at a glance" and dark
@@ -22,6 +34,7 @@ versioning follows [Semantic Versioning](https://semver.org/).
   page numbers, and PDF metadata (title/author)
 
 ### Fixed
+
 - PDF spacing: callout boxes no longer touch each other or the following
   heading; all-bold AI lead-in lines now render as proper subheadings
 
