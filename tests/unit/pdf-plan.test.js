@@ -1,7 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { boldSegments, mdToPdfBlocks } from '../../lib/pdf-plan.js';
-import { renderTripPdf } from '../../lib/pdf-render.js';
+import { renderTripPdf, pdfSafe } from '../../lib/pdf-render.js';
+
+test('pdfSafe maps exotic spaces/hyphens without merging words', () => {
+  assert.equal(pdfSafe('15\u202Fminutes'), '15 minutes');
+  assert.equal(pdfSafe('winter\u2011packed'), 'winter-packed');
+  assert.equal(pdfSafe('5\u20136°C'), '5-6°C');
+  assert.equal(pdfSafe('Day 1 \u2013 29\u202FDecember'), 'Day 1 - 29 December');
+});
 
 test('boldSegments splits markdown bold', () => {
   assert.deepEqual(boldSegments('arrive at **Berlin** today'), [
