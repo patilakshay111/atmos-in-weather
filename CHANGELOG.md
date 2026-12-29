@@ -12,6 +12,15 @@ versioning follows [Semantic Versioning](https://semver.org/).
   unit/language choices now follow your Google account across devices
   (anonymous use remains browser-local only)
 
+## [1.8.11] — 2026-12-29
+
+### Changed
+
+- Trip weather & packing tile is now a highlighted premium card: layered
+  sunset gradient (indigo/violet with orange, pink and blue glows), an
+  animated rainbow top strip, gold label, brighter inputs with a gold
+  focus ring, and a vivid orange→pink→violet call-to-action button
+
 ## [1.8.10] — 2026-12-28
 
 ### Fixed

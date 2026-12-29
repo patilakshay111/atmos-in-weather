@@ -337,7 +337,7 @@ footer a{color:#fff;font-weight:600}
   nav,footer,.sky,.orb,.clouds,.fogbank,#fx,#flash,.grain,#loader,.banner,.modal-backdrop,#toast{display:none!important}
   main>*{display:none!important}
   main>#tripCard{display:block!important}
-  #tripCard .trip-controls,.print-toolbar,#tripCard .info-btn{display:none!important}
+  #tripCard .trip-controls,.print-toolbar,#tripCard .info-btn,#tripCard::before{display:none!important}
   .card,.glass{background:#fff!important;border:none!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;color:#111!important}
   .reveal{opacity:1!important;transform:none!important}
   .cardlabel,.gaugesub,.trip-ai p,.trip-ai li,.trip-day .td-cond{color:#333!important}
@@ -391,6 +391,15 @@ footer a{color:#fff;font-weight:600}
 .trip-ai-h{font-family:'Sora',sans-serif;font-size:17px;margin-bottom:4px}
 .trip-ai p{margin:10px 0;line-height:1.65;color:var(--ink2);font-size:14.5px}
 .trip-ai b{color:#fff}
+#tripCard{position:relative;border:1px solid rgba(255,255,255,.5);background:radial-gradient(640px 320px at 88% -12%,rgba(255,154,61,.55),transparent 62%),radial-gradient(520px 300px at -12% 112%,rgba(94,169,230,.5),transparent 62%),radial-gradient(460px 260px at 55% 125%,rgba(255,107,157,.38),transparent 65%),linear-gradient(135deg,rgba(30,17,68,.9),rgba(68,29,116,.84) 45%,rgba(10,44,88,.9));box-shadow:inset 0 1px 0 rgba(255,255,255,.38),inset 0 0 0 1px rgba(255,255,255,.08),0 18px 44px rgba(59,19,97,.45),0 12px 42px rgba(255,107,157,.28)}
+#tripCard::before{content:'';position:absolute;left:0;right:0;top:0;height:4px;border-radius:var(--r) var(--r) 0 0;background:linear-gradient(90deg,#FFD36B,#FF7A59,#FF6B9D,#8B7CFF,#5EA9E6);background-size:200% 100%}
+@media(prefers-reduced-motion:no-preference){#tripCard::before{animation:tripstrip 7s linear infinite}@keyframes tripstrip{to{background-position:200% 0}}}
+#tripCard .cardlabel{color:#FFD36B}
+#tripCard .txt-input,#tripCard .time-input{background:rgba(255,255,255,.19);border-color:rgba(255,255,255,.42)}
+#tripCard .txt-input:focus,#tripCard .time-input:focus{border-color:#FFD36B;box-shadow:0 0 0 3px rgba(255,211,107,.35)}
+#tripGenBtn{background:linear-gradient(135deg,#FF9A3D,#FF6B9D 55%,#8B7CFF);border-color:rgba(255,255,255,.55);color:#fff;font-weight:700;box-shadow:0 8px 24px rgba(255,107,157,.48)}
+#tripGenBtn:hover{background:linear-gradient(135deg,#FFA95E,#FF85AC 55%,#9D90FF);transform:translateY(-1px)}
+#tripCard .trip-day{background:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,.08));border-color:rgba(255,255,255,.38);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
 @media(max-width:680px){#radarMap{height:260px}}
 </style>
 </head>
