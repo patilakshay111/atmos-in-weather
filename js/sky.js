@@ -9,6 +9,7 @@ for (let i = 0; i < 7; i++) {
   const el = document.createElement('div');
   el.className = 'cloud' + (i % 3 === 0 ? ' dark' : '');
   const w = 260 + Math.random() * 340;
+  const blur = w < 350 ? 5 : w < 480 ? 2.5 : 1;
   el.style.cssText =
     'width:' +
     w +
@@ -16,14 +17,19 @@ for (let i = 0; i < 7; i++) {
     w * 0.32 +
     'px;top:' +
     (4 + Math.random() * 46) +
-    '%;animation-duration:' +
+    '%;--blur:' +
+    blur +
+    'px;animation-duration:' +
     (70 + Math.random() * 90) +
     's;animation-delay:' +
     -Math.random() * 120 +
     's';
   cloudsEl.appendChild(el);
 }
-export function setScene(scene) {
+let birdsOn = false;
+export function setScene(scene, morning = false) {
+  document.body.dataset.scene = scene;
+  birdsOn = !!morning && (scene === 'clear-day' || scene === 'partly-day');
   $('sky').className = 'sky sky-' + scene;
   const scrimOp = {
     'clear-day': 1,
@@ -104,6 +110,8 @@ export function setScene(scene) {
 /* canvas particles */
 const cv = $('fx'),
   cx2 = cv.getContext('2d');
+const bLet = $('birds'),
+  bctx = bLet ? bLet.getContext('2d') : null;
 let fxMode = 'none',
   parts = [],
   W2,
@@ -117,6 +125,13 @@ function sizeFx() {
   cv.style.width = W2 + 'px';
   cv.style.height = H2 + 'px';
   cx2.setTransform(d, 0, 0, d, 0, 0);
+  if (bLet) {
+    bLet.width = W2 * d;
+    bLet.height = H2 * d;
+    bLet.style.width = W2 + 'px';
+    bLet.style.height = H2 + 'px';
+    bctx.setTransform(d, 0, 0, d, 0, 0);
+  }
   seedFx();
 }
 function seedFx() {
@@ -133,6 +148,75 @@ function seedFx() {
       tw: Math.random() * 6.28
     });
 }
+/* Morning birds: a small distant flock crosses the sky on the FX canvas,
+   fading in/out at the edges, with gentle wing flap and per-bird depth.
+   Only enabled by setScene() for clear/partly mornings; RM disables. */
+let flock = null;
+let nextFlockAt = 0;
+let birdsFade = 0;
+function spawnFlock() {
+  const dir = Math.random() < 0.22 ? -1 : 1;
+  const n = 4 + Math.floor(Math.random() * 3);
+  const birds = [];
+  for (let i = 0; i < n; i++) {
+    birds.push({
+      dx: -i * (16 + Math.random() * 10) * (i % 2 ? 1 : 0.6),
+      dy: (i % 2 ? 9 : -5) + Math.random() * 7,
+      s: 0.7 + Math.random() * 0.65,
+      ph: Math.random() * 6.28,
+      a: 0.42 + Math.random() * 0.24
+    });
+  }
+  flock = {
+    dir,
+    x: dir === 1 ? -70 : W2 + 70,
+    y: H2 * (0.05 + Math.random() * 0.16),
+    speed: 0.85 + Math.random() * 0.45,
+    birds
+  };
+}
+function drawBirds(t) {
+  if (!bctx) return;
+  birdsFade += ((birdsOn ? 1 : 0) - birdsFade) * 0.02;
+  if (birdsFade < 0.02) {
+    flock = null;
+    return;
+  }
+  if (!flock) {
+    if (t < nextFlockAt) return;
+    spawnFlock();
+  }
+  flock.x += flock.speed * flock.dir;
+  let minBx = Infinity,
+    maxBx = -Infinity;
+  const pos = flock.birds.map((b) => {
+    const bx = flock.x + b.dx * flock.dir;
+    minBx = Math.min(minBx, bx);
+    maxBx = Math.max(maxBx, bx);
+    return [bx, flock.y + b.dy + Math.sin(t / 750 + b.ph) * 2.2];
+  });
+  const edge = Math.max(0, Math.min(1, (minBx + 40) / 180, (W2 + 40 - maxBx) / 180));
+  const fade = birdsFade * edge;
+  bctx.lineCap = 'round';
+  flock.birds.forEach((b, i) => {
+    const [bx, by] = pos[i];
+    if (bx < -30 || bx > W2 + 30) return;
+    const flap = Math.sin(t / 175 + b.ph);
+    const wHalf = 10 * b.s;
+    bctx.strokeStyle = 'rgba(20,28,44,' + (b.a * fade).toFixed(3) + ')';
+    bctx.lineWidth = Math.max(1.1, 1.9 * b.s);
+    bctx.beginPath();
+    bctx.moveTo(bx - wHalf, by - flap * 3.4 * b.s);
+    bctx.quadraticCurveTo(bx - wHalf * 0.35, by - 1.1 * b.s, bx, by);
+    bctx.quadraticCurveTo(bx + wHalf * 0.35, by - 1.1 * b.s, bx + wHalf, by - flap * 3.4 * b.s);
+    bctx.stroke();
+  });
+  const done = flock.dir === 1 ? minBx > W2 + 40 : maxBx < -40;
+  if (done) {
+    flock = null;
+    nextFlockAt = t + 12000 + Math.random() * 22000;
+  }
+}
 let lastFxMode = '';
 function drawFx(t) {
   requestAnimationFrame(drawFx);
@@ -141,7 +225,10 @@ function drawFx(t) {
     seedFx();
   }
   cx2.clearRect(0, 0, W2, H2);
-  if (RM || fxMode === 'none' || !parts.length) return;
+  if (RM) return;
+  if (bctx) bctx.clearRect(0, 0, W2, H2);
+  drawBirds(t);
+  if (fxMode === 'none' || !parts.length) return;
   if (fxMode === 'rain' || fxMode === 'drizzle') {
     cx2.strokeStyle = 'rgba(205,228,250,.55)';
     cx2.lineWidth = 1.1;

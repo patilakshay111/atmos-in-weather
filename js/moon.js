@@ -30,11 +30,31 @@ export function moonSVG(now) {
     '<svg viewBox="0 0 100 100" role="img" aria-label="Moon, ' +
     Math.round(illum * 100) +
     '% illuminated">' +
-    '<defs><radialGradient id="mg" cx="38%" cy="34%" r="82%"><stop offset="0%" stop-color="#fdfcf6"/><stop offset="55%" stop-color="#e9edf4"/><stop offset="100%" stop-color="#aebdd2"/></radialGradient></defs>' +
+    '<defs>' +
+    '<radialGradient id="mg" cx="38%" cy="34%" r="82%"><stop offset="0%" stop-color="#ffffff"/><stop offset="38%" stop-color="#f2f4f8"/><stop offset="72%" stop-color="#d9e1ec"/><stop offset="100%" stop-color="#9db1c8"/></radialGradient>' +
+    '<filter id="msoft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.1"/></filter>' +
+    '<clipPath id="mclip"><circle cx="50" cy="50" r="48"/></clipPath>' +
+    '</defs>' +
+    '<g clip-path="url(#mclip)">' +
+    '<circle cx="50" cy="50" r="48" fill="#54657f" opacity=".45"/>' +
     '<circle cx="50" cy="50" r="48" fill="url(#mg)"/>' +
-    '<circle cx="36" cy="38" r="8" fill="rgba(110,124,148,.16)"/><circle cx="62" cy="58" r="6" fill="rgba(110,124,148,.14)"/><circle cx="52" cy="28" r="4" fill="rgba(110,124,148,.15)"/><circle cx="30" cy="62" r="5" fill="rgba(110,124,148,.12)"/>' +
+    '<g filter="url(#msoft)" fill="rgba(102,118,140,.20)">' +
+    '<ellipse cx="37" cy="38" rx="14" ry="9" transform="rotate(-24 37 38)"/>' +
+    '<ellipse cx="61" cy="29" rx="10" ry="7" transform="rotate(18 61 29)"/>' +
+    '<ellipse cx="56" cy="64" rx="12" ry="8" transform="rotate(-12 56 64)"/>' +
+    '<ellipse cx="32" cy="66" rx="8" ry="6"/></g>' +
+    '<circle cx="36" cy="38" r="7" fill="rgba(104,118,142,.20)"/>' +
+    '<circle cx="63" cy="56" r="5.5" fill="rgba(104,118,142,.17)"/>' +
+    '<circle cx="52" cy="27" r="3.6" fill="rgba(104,118,142,.18)"/>' +
+    '<circle cx="29" cy="61" r="4.4" fill="rgba(104,118,142,.15)"/>' +
+    '<circle cx="70" cy="40" r="3" fill="rgba(104,118,142,.16)"/>' +
+    '<circle cx="44" cy="74" r="3.4" fill="rgba(104,118,142,.14)"/>' +
+    '<circle cx="58" cy="46" r="2.4" fill="rgba(255,255,255,.35)"/>' +
+    '<circle cx="33" cy="52" r="2" fill="rgba(255,255,255,.3)"/>' +
     '<path d="' +
     shadow +
-    '" fill="rgba(7,12,26,.84)"/></svg>'
+    '" fill="rgba(6,10,24,.86)" filter="url(#msoft)"/>' +
+    '</g>' +
+    '<circle cx="50" cy="50" r="47.4" fill="none" stroke="rgba(215,230,250,.3)" stroke-width=".8"/></svg>'
   );
 }

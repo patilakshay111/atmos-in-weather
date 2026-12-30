@@ -12,6 +12,27 @@ versioning follows [Semantic Versioning](https://semver.org/).
   unit/language choices now follow your Google account across devices
   (anonymous use remains browser-local only)
 
+## [1.8.18] — 2026-12-30
+
+### Added
+
+- Morning birds: a small distant flock (4–6 birds, flapping wings,
+  per-bird depth/opacity, edge fade-in/out) crosses the sky on clear and
+  partly-cloudy mornings, from just before sunrise to ~3.5 hours after
+  it, in the viewed location's local time; disabled under
+  reduced-motion and in rain/snow/fog/storm scenes
+
+### Changed
+
+- Clouds rebuilt premium: multi-puff layered gradients, sunlit top rim
+  and shaded underside, per-cloud depth blur, gentle bob while drifting,
+  and scene-aware tinting (golden at dusk, dim moonlit at night)
+- Sun: defined bright core disc with warm halo and a slow-rotating
+  ray corona (respecting reduced-motion)
+- Moon: richer surface — soft maria patches, more craters, blurred
+  terminator, faint earthshine on the dark side, limb light — and a
+  smaller placement on medium screens so it never hides behind cards
+
 ## [1.8.17] — 2026-12-30
 
 ### Changed

@@ -70,7 +70,12 @@ function render() {
   const c = W.current,
     isDay = !!c.is_day,
     code = c.weather_code;
-  setScene(sceneFor(code, isDay, localFromTZ().ts.getHours()));
+  // Morning birds window: from just before sunrise to ~3.5h after it,
+  // in location-local wall-clock minutes (frame-independent).
+  const minsOfDay = (dt) => dt.getHours() * 60 + dt.getMinutes();
+  const sinceSunrise = minsOfDay(localFromTZ().ts) - minsOfDay(new Date(W.daily.sunrise[0]));
+  const morning = sinceSunrise >= -15 && sinceSunrise <= 210;
+  setScene(sceneFor(code, isDay, localFromTZ().ts.getHours()), morning);
   $('locName').textContent = loc.name;
   $('locSub').textContent = [loc.region, loc.country].filter(Boolean).join(', ') || W.timezone.replace('_', ' ');
   $('footCoord').textContent = loc.lat.toFixed(2) + '° , ' + loc.lon.toFixed(2) + '° · ' + W.timezone.replace('_', ' ');
