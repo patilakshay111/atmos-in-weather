@@ -1,6 +1,6 @@
 /* Atmos service worker — offline app shell + last-seen weather fallback.
    Bump CACHE_VERSION on every release that changes static assets. */
-const CACHE_VERSION = 'atmos-v1.8.19';
+const CACHE_VERSION = 'atmos-v1.8.20';
 const PRECACHE = [
   './',
   'index.html',

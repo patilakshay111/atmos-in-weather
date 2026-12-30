@@ -214,7 +214,7 @@ function drawBirds(t) {
   const done = flock.dir === 1 ? minBx > W2 + 40 : maxBx < -40;
   if (done) {
     flock = null;
-    nextFlockAt = t + 12000 + Math.random() * 22000;
+    nextFlockAt = t + 1500 + Math.random() * 2500;
   }
 }
 let lastFxMode = '';

@@ -12,6 +12,14 @@ versioning follows [Semantic Versioning](https://semver.org/).
   unit/language choices now follow your Google account across devices
   (anonymous use remains browser-local only)
 
+## [1.8.20] — 2026-12-30
+
+### Changed
+
+- Morning birds are now visible most of the time during their window:
+  the gap between flocks dropped from 12–34 s to 1.5–4 s, so a flock is
+  crossing almost continuously
+
 ## [1.8.19] — 2026-12-30
 
 ### Changed
