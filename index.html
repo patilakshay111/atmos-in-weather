@@ -254,10 +254,12 @@ footer a{color:#fff;font-weight:600}
 #toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,80px);z-index:90;background:rgba(14,30,52,.9);border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(18px);color:#fff;padding:14px 20px;border-radius:16px;font-size:14px;font-weight:600;display:flex;gap:14px;align-items:center;transition:transform .45s var(--ease);box-shadow:0 20px 44px rgba(0,0,0,.4);max-width:92vw}
 #toast.show{transform:translate(-50%,0)}
 #toast button{color:var(--accent);font-weight:800}
-#loader{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:linear-gradient(180deg,#2f7fd0,#a8d4f2);transition:opacity .6s ease}
+#loader{position:fixed;inset:0;z-index:80;display:grid;place-items:center;overflow:hidden;background:linear-gradient(180deg,#2f7fd0,#a8d4f2);transition:opacity .6s ease}
 #loader.done{opacity:0;pointer-events:none}
 .loadbox{text-align:center;color:#fff}
-.loadorb{width:110px;height:110px;margin:0 auto 22px;border-radius:50%;background:radial-gradient(circle at 35% 32%,#FFF3C4,#FFC24B 55%,#FF9A3D);box-shadow:0 0 70px rgba(255,195,80,.8);animation:breathe 2.2s ease-in-out infinite}
+.loadorb{position:relative;width:110px;height:110px;margin:0 auto 22px;border-radius:50%;background:radial-gradient(circle at 35% 32%,#FFF3C4,#FFC24B 55%,#FF9A3D);box-shadow:0 0 70px rgba(255,195,80,.8);animation:breathe 2.2s ease-in-out infinite}
+.loadorb::before{content:'';position:absolute;inset:16%;border-radius:50%;background:radial-gradient(circle at 38% 34%,#fffdf4 0%,#ffefbe 48%,rgba(255,190,90,0) 100%)}
+.loadorb::after{content:'';position:absolute;inset:-72%;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,222,150,.28) 0deg 3deg,transparent 3deg 12deg);-webkit-mask-image:radial-gradient(circle,transparent 30%,#000 52%,transparent 72%);mask-image:radial-gradient(circle,transparent 30%,#000 52%,transparent 72%);animation:sunRays 60s linear infinite}
 @keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
 .loadbox h2{font-family:'Sora';font-size:26px}
 .loadbox p{opacity:.85;margin-top:8px;font-size:14.5px}

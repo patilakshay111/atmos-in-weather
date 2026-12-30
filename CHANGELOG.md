@@ -12,6 +12,14 @@ versioning follows [Semantic Versioning](https://semver.org/).
   unit/language choices now follow your Google account across devices
   (anonymous use remains browser-local only)
 
+## [1.8.23] — 2026-12-30
+
+### Changed
+
+- Starting (loader) screen sun upgraded to match the sky: defined bright
+  core disc with a slow-rotating ray corona around the breathing orb
+  (loader birds were considered and dropped by request)
+
 ## [1.8.22] — 2026-12-30
 
 ### Changed
