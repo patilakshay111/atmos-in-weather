@@ -49,6 +49,11 @@ test('buildTripPrompt enforces realistic pacing, stays and budget costing', () =
   assert.match(system, /under 2 hours per day/i);
   assert.match(system, /INDICATIVE/);
   assert.match(user, /hard constraint.*₹50,000/s);
+  assert.match(user, /CEILING, not a target to minimize/);
+  assert.match(user, /bare number with no currency/i);
+  assert.match(system, /COMPLETENESS IS MANDATORY/);
+  assert.match(system, /lead with luxury as the recommended default/);
+  assert.match(system, /verify live prices and availability before booking/);
 });
 
 test('buildTripPrompt grounds the model in the forecast and converts units', () => {

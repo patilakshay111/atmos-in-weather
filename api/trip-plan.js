@@ -86,28 +86,46 @@ export default async function handler(req, res) {
     )
   ];
   for (const model of models) {
-    try {
-      const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          model,
-          temperature: 0.6,
-          max_tokens: 3200,
-          messages: [
-            { role: 'system', content: system },
-            { role: 'user', content: user }
-          ]
-        })
-      });
-      lastStatus = r.status;
-      if (!r.ok) continue;
-      const data = await r.json();
-      const plan = data.choices?.[0]?.message?.content?.trim();
-      if (plan) return res.status(200).json({ plan, days: days.length, model });
-    } catch (e) {
-      lastStatus = 0;
+    // A detailed plan can exceed one completion's token cap; when the model
+    // stops on length, keep asking it to continue from exactly where it
+    // stopped so the returned plan is complete instead of truncated.
+    let plan = '';
+    let messages = [
+      { role: 'system', content: system },
+      { role: 'user', content: user }
+    ];
+    for (let cont = 0; cont < 3; cont++) {
+      try {
+        const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ model, temperature: 0.6, max_tokens: 3200, messages })
+        });
+        lastStatus = r.status;
+        if (!r.ok) break;
+        const data = await r.json();
+        const choice = data.choices?.[0];
+        const content = choice?.message?.content || '';
+        if (!content.trim()) break;
+        plan += content;
+        if (choice.finish_reason !== 'length') {
+          return res.status(200).json({ plan: plan.trim(), days: days.length, model });
+        }
+        messages = [
+          ...messages,
+          { role: 'assistant', content },
+          {
+            role: 'user',
+            content:
+              'Continue the plan exactly where you stopped, without repeating anything. Keep the same structure and make sure every remaining section is included in full, ending with the Budget breakdown disclaimer sentence.'
+          }
+        ];
+      } catch (e) {
+        lastStatus = 0;
+        break;
+      }
     }
+    if (plan.trim()) return res.status(200).json({ plan: plan.trim(), days: days.length, model });
   }
   return res.status(502).json({ error: 'ai unavailable', detail: 'groq ' + lastStatus });
 }

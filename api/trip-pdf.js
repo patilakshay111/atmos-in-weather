@@ -35,7 +35,7 @@ export default async function handler(req, res) {
     .slice(0, 20)
     .map((p) => str(p, 80))
     .filter(Boolean);
-  const plan = str(body.plan, 12000);
+  const plan = str(body.plan, 40000);
   const unit = body.unit === '°F' || body.unit === 'F' ? '°F' : '°C';
 
   try {

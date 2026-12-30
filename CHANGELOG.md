@@ -12,6 +12,19 @@ versioning follows [Semantic Versioning](https://semver.org/).
   unit/language choices now follow your Google account across devices
   (anonymous use remains browser-local only)
 
+## [1.8.14] — 2026-12-30
+
+### Fixed
+
+- Trip plans no longer truncate mid-report: the planner endpoint now
+  continues generation when the model stops on the token limit (up to 3
+  continuations) until the plan is complete, and the PDF endpoint accepts
+  plans up to 40,000 chars (was 12,000)
+- Budget handling: the budget is now treated as a spending ceiling to
+  scale comfort up to (large budget → luxury stays/experiences by
+  default), not as an instruction to minimize spend; a bare number with
+  no currency is read as destination local currency
+
 ## [1.8.13] — 2026-12-30
 
 ### Fixed
