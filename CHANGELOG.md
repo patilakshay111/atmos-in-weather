@@ -12,6 +12,15 @@ versioning follows [Semantic Versioning](https://semver.org/).
   unit/language choices now follow your Google account across devices
   (anonymous use remains browser-local only)
 
+## [1.8.15] — 2026-12-30
+
+### Changed
+
+- README GIFs re-recorded from the live site: features tour and trip
+  planner now show the highlighted trip tile with the budget field and
+  the new travel-agent plan format; PDF example rebuilt from a freshly
+  generated report (cover, forecast, budget breakdown, closing page)
+
 ## [1.8.14] — 2026-12-30
 
 ### Fixed
