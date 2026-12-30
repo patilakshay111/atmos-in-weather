@@ -12,6 +12,15 @@ versioning follows [Semantic Versioning](https://semver.org/).
   unit/language choices now follow your Google account across devices
   (anonymous use remains browser-local only)
 
+## [1.8.22] — 2026-12-30
+
+### Changed
+
+- Birds redrawn from a real silhouette: a CC0 soaring-kite path (FreeSVG
+  #48244) rendered as a canvas Path2D — feathered wingtips and tail,
+  gliding with banking and periodic flap bursts — replacing the simple
+  stroke-drawn wings
+
 ## [1.8.21] — 2026-12-30
 
 ### Changed
