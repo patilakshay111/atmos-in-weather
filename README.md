@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/icons/icon-512.png" width="110" alt="Atmos logo">
+  <img src="assets/icons/favicon.svg" width="110" alt="Atmos logo">
 </p>
 
 <h1 align="center">Atmos — Weather and Trip Planner, beautifully alive</h1>

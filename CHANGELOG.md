@@ -12,6 +12,14 @@ versioning follows [Semantic Versioning](https://semver.org/).
   unit/language choices now follow your Google account across devices
   (anonymous use remains browser-local only)
 
+## [1.8.16] — 2026-12-30
+
+### Changed
+
+- README header logo now uses `favicon.svg` so its corners are rounded
+  like everywhere else (the PNG icon is square-cornered, and GitHub
+  strips CSS border-radius from markdown)
+
 ## [1.8.15] — 2026-12-30
 
 ### Changed
