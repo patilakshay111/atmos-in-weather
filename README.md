@@ -2,7 +2,7 @@
   <img src="assets/icons/icon-512.png" width="110" alt="Atmos logo">
 </p>
 
-<h1 align="center">Atmos — Weather, beautifully alive</h1>
+<h1 align="center">Atmos — Weather and Trip Planner, beautifully alive</h1>
 
 <p align="center">
   <a href="https://github.com/patilakshay111/atmos-in-weather/actions/workflows/ci.yml"><img src="https://github.com/patilakshay111/atmos-in-weather/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
