@@ -12,6 +12,16 @@ versioning follows [Semantic Versioning](https://semver.org/).
   unit/language choices now follow your Google account across devices
   (anonymous use remains browser-local only)
 
+## [1.8.17] — 2026-12-30
+
+### Changed
+
+- App icons are now consistent everywhere: the PWA install icons
+  (`icon-192`, `icon-512`, used by Windows installed apps) and `favicon.ico`
+  regenerated with the same rounded corners as `favicon.svg` (transparent
+  corners, SVG-matching radius). `apple-touch-icon` stays full-bleed —
+  iOS applies its own rounding mask
+
 ## [1.8.16] — 2026-12-30
 
 ### Changed
