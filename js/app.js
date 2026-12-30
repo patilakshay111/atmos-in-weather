@@ -1938,7 +1938,8 @@ $('tripGenBtn').onclick = async () => {
       lon: r.longitude,
       from,
       to,
-      unit: tSuf()
+      unit: tSuf(),
+      budget: $('tripBudget')?.value.trim() || ''
     });
   } catch (e) {
     out.textContent = 'Could not plan that trip — try another city, or dates within about two weeks.';

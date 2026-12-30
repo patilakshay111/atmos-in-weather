@@ -352,7 +352,7 @@ footer a{color:#fff;font-weight:600}
 .pref-row b{color:#fff}
 .pref-row input[type='checkbox']{width:18px;height:18px;accent-color:#FFC24B;flex:none}
 .time-input{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:10px;padding:7px 10px;font:600 13px 'Inter',sans-serif;color-scheme:dark}
-.trip-controls{display:grid;grid-template-columns:1.5fr 1fr 1fr auto;gap:12px;align-items:end;margin-top:14px}
+.trip-controls{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr auto;gap:12px;align-items:end;margin-top:14px}
 .trip-searchwrap{position:relative}
 .field{display:flex;flex-direction:column;gap:6px;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink3);min-width:0}
 .field .txt-input,.field .time-input{width:100%}
@@ -372,6 +372,11 @@ footer a{color:#fff;font-weight:600}
 .info-btn:hover{background:rgba(255,255,255,.28);color:#fff}
 .info-btn svg{width:16px;height:16px}
 @media(max-width:680px){.info-btn{width:36px;height:36px}}
+@media(max-width:980px){
+  .trip-controls{grid-template-columns:1fr 1fr}
+  .trip-controls .field-wide{grid-column:1/-1}
+  #tripGenBtn{grid-column:1/-1;justify-content:center}
+}
 @media(max-width:680px){
   .trip-controls{grid-template-columns:1fr}
   .trip-controls .field{min-width:0}
@@ -533,6 +538,7 @@ footer a{color:#fff;font-weight:600}
       <div class="field field-wide trip-searchwrap"><label for="tripCity">Destination</label><input id="tripCity" class="txt-input" type="text" placeholder="Destination city…" aria-label="Destination city" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="tripResults"><div class="results trip-results" id="tripResults" role="listbox"></div></div>
       <label class="field"><span>Start date</span><input id="tripFrom" class="time-input" type="date" aria-label="Trip start date"></label>
       <label class="field"><span>End date</span><input id="tripTo" class="time-input" type="date" aria-label="Trip end date"></label>
+      <label class="field"><span>Budget (optional)</span><input id="tripBudget" class="time-input" type="text" inputmode="text" placeholder="e.g. $1,500 · ₹50,000" aria-label="Trip budget (optional)"></label>
       <button class="navbtn" id="tripGenBtn">Pack for this trip</button>
     </div>
     <div id="tripOut" class="gaugesub" style="margin-top:12px">Search a destination and dates (forecast up to about two weeks ahead) for day-by-day weather and a packing list.</div>

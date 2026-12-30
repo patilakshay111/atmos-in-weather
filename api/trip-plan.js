@@ -1,5 +1,5 @@
 // AI trip planner (Vercel Node Function).
-// POST { city, country?, lat, lon, from, to, unit }
+// POST { city, country?, lat, lon, from, to, unit, budget? }
 // Fetches the forecast server-side, then asks Groq for a detailed plan in
 // prose. GROQ_API_KEY lives only in server env vars — never shipped to the
 // browser. Returns 503 until the key is configured; the client then keeps
@@ -22,7 +22,7 @@ export default async function handler(req, res) {
   }
   const check = validateTripInput(body);
   if (!check.ok) return res.status(400).json({ error: check.error });
-  const { city, lat, lon, from, to, unit, days: dayCount } = check.value;
+  const { city, lat, lon, from, to, unit, budget, days: dayCount } = check.value;
   const country = String(body.country || '').slice(0, 80);
 
   let forecast;
@@ -48,7 +48,7 @@ export default async function handler(req, res) {
   }));
   if (!days.length) return res.status(502).json({ error: 'no forecast for those dates' });
 
-  const { system, user } = buildTripPrompt({ city, country, from, to, days: dayCount, unit }, days);
+  const { system, user } = buildTripPrompt({ city, country, from, to, days: dayCount, unit, budget }, days);
   // Groq retires model names over time (the 3.1/3.3 Llama IDs now 404), so
   // discover what is actually available to this key, then fall back to the
   // well-known names. GROQ_MODEL env always wins when set.
@@ -93,7 +93,7 @@ export default async function handler(req, res) {
         body: JSON.stringify({
           model,
           temperature: 0.6,
-          max_tokens: 2000,
+          max_tokens: 3200,
           messages: [
             { role: 'system', content: system },
             { role: 'user', content: user }

@@ -12,6 +12,22 @@ versioning follows [Semantic Versioning](https://semver.org/).
   unit/language choices now follow your Google account across devices
   (anonymous use remains browser-local only)
 
+## [1.8.12] — 2026-12-30
+
+### Changed
+
+- AI trip planner prompt rebuilt as a production travel-agent brief:
+  geographically clustered days (no more 200–400 km same-day hops), capped
+  daily travel time with explicit transfer minutes between stops, timed
+  morning/afternoon/evening blocks with meal and rest buffers, and
+  arrival/departure-day padding
+- Trip plans now include "Where to stay" (budget / mid-range / luxury area
+  recommendations with indicative nightly ranges), "Getting around", and a
+  "Budget breakdown"; prices are labelled indicative estimates
+- New optional budget field in the trip tile: when filled, the plan is
+  costed to fit inside it with an allocation; when empty, three comfort
+  tiers are costed instead
+
 ## [1.8.11] — 2026-12-29
 
 ### Changed
