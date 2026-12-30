@@ -12,6 +12,14 @@ versioning follows [Semantic Versioning](https://semver.org/).
   unit/language choices now follow your Google account across devices
   (anonymous use remains browser-local only)
 
+## [1.8.13] — 2026-12-30
+
+### Fixed
+
+- Trip plan budget sections must now end with the exact disclaimer
+  "Prices are indicative estimates — please verify live prices and
+  availability before booking." (the model previously dropped it)
+
 ## [1.8.12] — 2026-12-30
 
 ### Changed
