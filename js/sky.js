@@ -14,7 +14,7 @@ for (let i = 0; i < 7; i++) {
     'width:' +
     w +
     'px;height:' +
-    w * 0.32 +
+    w * 0.4 +
     'px;top:' +
     (4 + Math.random() * 46) +
     '%;--blur:' +

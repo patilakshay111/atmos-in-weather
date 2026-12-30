@@ -12,6 +12,14 @@ versioning follows [Semantic Versioning](https://semver.org/).
   unit/language choices now follow your Google account across devices
   (anonymous use remains browser-local only)
 
+## [1.8.19] — 2026-12-30
+
+### Changed
+
+- Clouds redrawn as true cloud silhouettes (inline SVG path: bumpy top,
+  flatter base, vertical gradient shading) instead of layered radial
+  orbs; light and dark variants keep their depth blur and drop shadow
+
 ## [1.8.18] — 2026-12-30
 
 ### Added
