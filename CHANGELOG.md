@@ -12,6 +12,17 @@ versioning follows [Semantic Versioning](https://semver.org/).
   unit/language choices now follow your Google account across devices
   (anonymous use remains browser-local only)
 
+## [1.8.21] — 2026-12-30
+
+### Changed
+
+- Birds now fly throughout the day (all fair daylight scenes: clear,
+  partly cloudy, cloudy, overcast, dusk) instead of only in the morning
+  window; still off at night and in rain/snow/fog/thunder. Flocks are
+  larger (6–9 birds), bigger and darker, fly across a wider altitude
+  band, and respawn after only 0.8–2.5 s — verified naturally in an
+  afternoon clear-day scene and absent in a clear-night scene
+
 ## [1.8.20] — 2026-12-30
 
 ### Changed

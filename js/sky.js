@@ -27,9 +27,9 @@ for (let i = 0; i < 7; i++) {
   cloudsEl.appendChild(el);
 }
 let birdsOn = false;
-export function setScene(scene, morning = false) {
+export function setScene(scene, daytime = false) {
   document.body.dataset.scene = scene;
-  birdsOn = !!morning && (scene === 'clear-day' || scene === 'partly-day');
+  birdsOn = !!daytime && ['clear-day', 'partly-day', 'clear-dusk', 'cloudy-day', 'overcast'].includes(scene);
   $('sky').className = 'sky sky-' + scene;
   const scrimOp = {
     'clear-day': 1,
@@ -148,30 +148,30 @@ function seedFx() {
       tw: Math.random() * 6.28
     });
 }
-/* Morning birds: a small distant flock crosses the sky on the FX canvas,
+/* Daytime birds: a small flock crosses the sky on its own front canvas,
    fading in/out at the edges, with gentle wing flap and per-bird depth.
-   Only enabled by setScene() for clear/partly mornings; RM disables. */
+   Enabled by setScene() for fair day scenes; RM disables. */
 let flock = null;
 let nextFlockAt = 0;
 let birdsFade = 0;
 function spawnFlock() {
   const dir = Math.random() < 0.22 ? -1 : 1;
-  const n = 4 + Math.floor(Math.random() * 3);
+  const n = 6 + Math.floor(Math.random() * 4);
   const birds = [];
   for (let i = 0; i < n; i++) {
     birds.push({
-      dx: -i * (16 + Math.random() * 10) * (i % 2 ? 1 : 0.6),
-      dy: (i % 2 ? 9 : -5) + Math.random() * 7,
-      s: 0.7 + Math.random() * 0.65,
+      dx: -i * (20 + Math.random() * 12) * (i % 2 ? 1 : 0.6),
+      dy: (i % 2 ? 11 : -6) + Math.random() * 8,
+      s: 0.85 + Math.random() * 0.75,
       ph: Math.random() * 6.28,
-      a: 0.42 + Math.random() * 0.24
+      a: 0.52 + Math.random() * 0.24
     });
   }
   flock = {
     dir,
     x: dir === 1 ? -70 : W2 + 70,
-    y: H2 * (0.05 + Math.random() * 0.16),
-    speed: 0.85 + Math.random() * 0.45,
+    y: H2 * (0.07 + Math.random() * 0.34),
+    speed: 1.0 + Math.random() * 0.7,
     birds
   };
 }
@@ -202,9 +202,9 @@ function drawBirds(t) {
     const [bx, by] = pos[i];
     if (bx < -30 || bx > W2 + 30) return;
     const flap = Math.sin(t / 175 + b.ph);
-    const wHalf = 10 * b.s;
-    bctx.strokeStyle = 'rgba(20,28,44,' + (b.a * fade).toFixed(3) + ')';
-    bctx.lineWidth = Math.max(1.1, 1.9 * b.s);
+    const wHalf = 11 * b.s;
+    bctx.strokeStyle = 'rgba(18,26,40,' + (b.a * fade).toFixed(3) + ')';
+    bctx.lineWidth = Math.max(1.2, 2.1 * b.s);
     bctx.beginPath();
     bctx.moveTo(bx - wHalf, by - flap * 3.4 * b.s);
     bctx.quadraticCurveTo(bx - wHalf * 0.35, by - 1.1 * b.s, bx, by);
@@ -214,7 +214,7 @@ function drawBirds(t) {
   const done = flock.dir === 1 ? minBx > W2 + 40 : maxBx < -40;
   if (done) {
     flock = null;
-    nextFlockAt = t + 1500 + Math.random() * 2500;
+    nextFlockAt = t + 800 + Math.random() * 1700;
   }
 }
 let lastFxMode = '';
